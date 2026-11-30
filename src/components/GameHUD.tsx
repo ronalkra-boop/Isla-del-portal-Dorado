@@ -111,12 +111,23 @@ Waka: { bg: '#ffd4cf', ring: '#ef4444' },
 CapitanCoral: { bg: '#cceef5', ring: '#0ea5e9' },
 Mateo: { bg: '#d9f2d0', ring: '#22c55e' },
 Ixchel: { bg: '#d4f5ee', ring: '#14b8a6' },
+Ana: { bg: '#cff2f7', ring: '#06b6d4' },
 MineroNoe: { bg: '#d6e4ff', ring: '#38bdf8' },
 Ester: { bg: '#eed6ff', ring: '#a855f7' },
 Samuel: { bg: '#f2eadc', ring: '#f59e0b' },
+Lucas: { bg: '#dbe8ff', ring: '#3b82f6' },
 Miriam: { bg: '#ccf5ee', ring: '#0d9488' },
 David: { bg: '#ffedd5', ring: '#ea580c' },
 Caleb: { bg: '#f5e0cc', ring: '#b45309' },
+Josue: { bg: '#fde6c4', ring: '#d97706' },
+PatriarcaNoe: { bg: '#f3e5d0', ring: '#b45309' },
+Pedro: { bg: '#cce7fa', ring: '#0284c7' },
+Jonas: { bg: '#d0f0ec', ring: '#0f766e' },
+Rebeca: { bg: '#fde2f3', ring: '#ec4899' },
+Elias: { bg: '#fce8d5', ring: '#ea580c' },
+Rut: { bg: '#fef3c7', ring: '#ca8a04' },
+Salomon: { bg: '#f3e2ff', ring: '#9333ea' },
+Gabriel: { bg: '#fff5cc', ring: '#eab308' },
 };
 
 function CharacterPortraitSvg({
@@ -182,7 +193,6 @@ className="shrink-0 drop-shadow-[0_3px_8px_rgba(0,0,0,0.4)]"
 <g>
 <circle cx="40" cy="46" r="17" fill="#e6ad82" />
 <path d="M26 52 Q40 66 54 52 Z" fill="#4f3322" />
-{/* Miner Helmet + Glowing Headlamp */}
 <path d="M21 34 Q40 14 59 34 Z" fill="#f59e0b" stroke="#78350f" strokeWidth="2" />
 <circle cx="40" cy="25" r="5.5" fill="#fef08a" stroke="#b45309" strokeWidth="2" />
 <circle cx="33" cy="43" r="3" fill="#23160f" />
@@ -190,31 +200,84 @@ className="shrink-0 drop-shadow-[0_3px_8px_rgba(0,0,0,0.4)]"
 <path d="M34 51 Q40 55 46 51" stroke="#fff2e6" strokeWidth="2.2" strokeLinecap="round" fill="none" />
 </g>
 )}
-{(speaker === 'Samuel' || speaker === 'Caleb') && (
+{(speaker === 'Samuel' || speaker === 'Caleb' || speaker === 'PatriarcaNoe' || speaker === 'Elias') && (
 <g>
 <circle cx="40" cy="44" r="17" fill="#e0a87e" />
-{/* Wise White Beard & Hair */}
-<path d="M24 46 Q40 71 56 46 Q51 64 40 65 Q29 64 24 46 Z" fill="#f3f4f6" />
-<path d="M22 36 Q40 18 58 36 Q48 28 32 28 Z" fill="#e5e7eb" />
+<path d="M23 45 Q40 73 57 45 Q52 66 40 68 Q28 66 23 45 Z" fill={speaker === 'PatriarcaNoe' ? '#f8fafc' : '#e5e7eb'} />
+<path d="M22 36 Q40 17 58 36 Q48 27 32 27 Z" fill={speaker === 'Elias' ? '#cbd5e1' : '#e5e7eb'} />
+{speaker === 'PatriarcaNoe' && <path d="M20 33 Q40 24 60 33" stroke="#b45309" strokeWidth="3.5" fill="none" strokeLinecap="round" />}
+{speaker === 'Elias' && <path d="M20 33 Q40 23 60 33" stroke="#ea580c" strokeWidth="3.5" fill="none" strokeLinecap="round" />}
 <circle cx="33" cy="42" r="2.8" fill="#1f2937" />
 <circle cx="47" cy="42" r="2.8" fill="#1f2937" />
 <path d="M35 51 Q40 55 45 51" stroke="#9e3d35" strokeWidth="2.2" strokeLinecap="round" fill="none" />
 </g>
 )}
-{(speaker === 'Mateo' || speaker === 'David') && (
+{speaker === 'Salomon' && (
+<g>
+<circle cx="40" cy="46" r="17" fill="#e0a87e" />
+<path d="M26 52 Q40 67 54 52 Z" fill="#3a2315" />
+<path d="M22 33 L27 18 L34 27 L40 15 L46 27 L53 18 L58 33 Z" fill="#facc15" stroke="#92400e" strokeWidth="1.8" />
+<circle cx="40" cy="24" r="2.6" fill="#dc2626" />
+<circle cx="33" cy="44" r="3" fill="#1f1512" />
+<circle cx="47" cy="44" r="3" fill="#1f1512" />
+<path d="M34 53 Q40 57 46 53" stroke="#fff2e6" strokeWidth="2.2" strokeLinecap="round" fill="none" />
+</g>
+)}
+{speaker === 'Gabriel' && (
+<g>
+<ellipse cx="40" cy="18" rx="18" ry="5" fill="none" stroke="#facc15" strokeWidth="3.5" />
+<path d="M22 38 Q40 19 58 38 Q50 31 30 31 Z" fill="#f5d078" />
+<circle cx="40" cy="45" r="17" fill="#f2c49e" />
+<circle cx="33" cy="44" r="3.1" fill="#1e3a5f" />
+<circle cx="47" cy="44" r="3.1" fill="#1e3a5f" />
+<circle cx="32" cy="42.8" r="1.1" fill="#ffffff" />
+<circle cx="46" cy="42.8" r="1.1" fill="#ffffff" />
+<path d="M34 53 Q40 58 46 53" stroke="#b45309" strokeWidth="2.3" strokeLinecap="round" fill="none" />
+</g>
+)}
+{(speaker === 'Mateo' || speaker === 'David' || speaker === 'Lucas' || speaker === 'Josue' || speaker === 'Pedro' || speaker === 'Jonas') && (
 <g>
 <circle cx="40" cy="46" r="17" fill="#ebba94" />
-<path d="M22 36 Q40 17 58 36 Z" fill={speaker === 'David' ? '#d97706' : '#c29e65'} stroke="#4a280a" strokeWidth="2" />
+{(speaker === 'Pedro' || speaker === 'Jonas' || speaker === 'Josue') && (
+<path d="M26 53 Q40 66 54 53 Z" fill="#4f3322" />
+)}
+<path
+d="M22 36 Q40 17 58 36 Z"
+fill={
+speaker === 'David'
+? '#d97706'
+: speaker === 'Lucas'
+? '#2563eb'
+: speaker === 'Josue'
+? '#b91c1c'
+: speaker === 'Pedro'
+? '#0284c7'
+: speaker === 'Jonas'
+? '#0f766e'
+: '#c29e65'
+}
+stroke="#4a280a"
+strokeWidth="2"
+/>
+{speaker === 'Josue' && <circle cx="40" cy="27" r="3.8" fill="#facc15" />}
 <circle cx="34" cy="44" r="3" fill="#261810" />
 <circle cx="46" cy="44" r="3" fill="#261810" />
 <path d="M34 53 Q40 58 46 53" stroke="#9e3d35" strokeWidth="2.4" strokeLinecap="round" fill="none" />
 </g>
 )}
-{(speaker === 'Ixchel' || speaker === 'Ester' || speaker === 'Miriam') && (
+{(speaker === 'Ixchel' || speaker === 'Ester' || speaker === 'Miriam' || speaker === 'Ana' || speaker === 'Rebeca' || speaker === 'Rut') && (
 <g>
-<path d="M20 40 Q20 65 28 67 L52 67 Q60 65 60 40 Q40 20 20 40 Z" fill="#291c18" />
+<path d="M20 40 Q20 65 28 67 L52 67 Q60 65 60 40 Q40 20 20 40 Z" fill={speaker === 'Rut' ? '#5c3a21' : '#291c18'} />
 <circle cx="40" cy="45" r="16.5" fill="#e6ad82" />
+{speaker === 'Rebeca' ? (
+<path d="M21 34 Q40 16 59 34" fill="none" stroke="#ec4899" strokeWidth="4.5" strokeLinecap="round" />
+) : speaker === 'Ana' ? (
+<path d="M22 33 Q40 21 58 33" fill="none" stroke="#06b6d4" strokeWidth="4" strokeLinecap="round" />
+) : speaker === 'Rut' ? (
+<path d="M22 33 Q40 19 58 33" fill="none" stroke="#eab308" strokeWidth="4" strokeLinecap="round" />
+) : (
 <path d="M24 31 L29 21 L35 28 L40 18 L45 28 L51 21 L56 31 Z" fill="#f6c945" stroke="#8c540b" strokeWidth="1.5" />
+)}
 <circle cx="34" cy="44" r="2.8" fill="#1f1512" />
 <circle cx="46" cy="44" r="2.8" fill="#1f1512" />
 <path d="M35 52 Q40 56 45 52" stroke="#9e3d35" strokeWidth="2.2" strokeLinecap="round" fill="none" />
@@ -382,7 +445,7 @@ strokeLinejoin="round"
 />
 </svg>
 <span className="font-display text-sm font-semibold tracking-wider text-amber-200 uppercase">
-Aventura Bíblica 3D · 3 Mundos Únicos
+Aventura Bíblica 3D · 5 Mundos Únicos
 </span>
 </div>
 
@@ -390,15 +453,15 @@ Aventura Bíblica 3D · 3 Mundos Únicos
 Isla del Portal Dorado
 </h1>
 
-<p className="mt-3 max-w-md text-base leading-relaxed text-amber-50/95 drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)]">
+<p className="mt-2.5 max-w-md text-sm leading-snug text-amber-50/95 drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)] sm:text-base">
 Explora con <strong>Holy</strong> y su divertida guacamaya guía <strong>Waka</strong>{' '}
-tres mundos completamente distintos: la <strong>Isla Tropical</strong>, la{' '}
-<strong>Caverna Subterránea de Cristal</strong> y el{' '}
-<strong>Desierto Dorado del Éxodo</strong>, abriendo los{' '}
-<strong>9 Cofres de Tesoros Bíblicos</strong> con voces dramatizadas.
+cinco mundos bíblicos: la <strong>Isla Tropical</strong>, la{' '}
+<strong>Caverna de Cristal</strong>, el <strong>Desierto del Éxodo</strong>, el{' '}
+<strong>Mar del Arca de Noé</strong> y el <strong>Jardín Celestial</strong>, con{' '}
+<strong>15 Cofres Bíblicos</strong>, 20 personajes y animales esculpidos.
 </p>
 
-<div className="mt-6 flex flex-wrap items-center gap-3">
+<div className="mt-4 flex max-w-md flex-wrap items-center gap-2">
 <button
 type="button"
 data-start="true"
@@ -406,7 +469,7 @@ onClick={blurAfter(() => {
 tryLockLandscape();
 onStart();
 })}
-className="pointer-events-auto cursor-pointer rounded-xl border-2 border-[#ffe28a] bg-[#d97b18] px-7 py-3.5 font-display text-lg font-bold whitespace-nowrap text-amber-50 shadow-[0_6px_0_#7c3f08,0_12px_24px_rgba(0,0,0,0.45)] transition-transform duration-150 hover:-translate-y-0.5 hover:bg-[#e58822]"
+className="pointer-events-auto cursor-pointer rounded-xl border-2 border-[#ffe28a] bg-[#d97b18] px-5 py-2.5 font-display text-base font-bold whitespace-nowrap text-amber-50 shadow-[0_5px_0_#7c3f08,0_10px_20px_rgba(0,0,0,0.45)] transition-transform duration-150 hover:-translate-y-0.5 hover:bg-[#e58822]"
 >
 Explorar Mundo 1 · Isla Tropical
 </button>
@@ -416,9 +479,9 @@ onClick={blurAfter(() => {
 tryLockLandscape();
 onSelectWorld(2);
 })}
-className="pointer-events-auto cursor-pointer rounded-xl border border-cyan-300/60 bg-[#182142]/92 px-4 py-3 font-display text-sm font-semibold text-cyan-100 shadow-md transition-colors hover:bg-[#233163]"
+className="pointer-events-auto cursor-pointer rounded-xl border border-cyan-300/60 bg-[#182142]/92 px-3 py-2 font-display text-xs font-semibold text-cyan-100 shadow-md transition-colors hover:bg-[#233163]"
 >
-Mundo 2 · Caverna Subterránea
+Mundo 2 · Caverna
 </button>
 <button
 type="button"
@@ -426,9 +489,29 @@ onClick={blurAfter(() => {
 tryLockLandscape();
 onSelectWorld(3);
 })}
-className="pointer-events-auto cursor-pointer rounded-xl border border-amber-300/60 bg-[#47250e]/92 px-4 py-3 font-display text-sm font-semibold text-amber-100 shadow-md transition-colors hover:bg-[#613314]"
+className="pointer-events-auto cursor-pointer rounded-xl border border-amber-300/60 bg-[#47250e]/92 px-3 py-2 font-display text-xs font-semibold text-amber-100 shadow-md transition-colors hover:bg-[#613314]"
 >
-Mundo 3 · Desierto Dorado
+Mundo 3 · Desierto
+</button>
+<button
+type="button"
+onClick={blurAfter(() => {
+tryLockLandscape();
+onSelectWorld(4);
+})}
+className="pointer-events-auto cursor-pointer rounded-xl border border-sky-300/65 bg-[#0e415e]/94 px-3 py-2 font-display text-xs font-semibold text-sky-100 shadow-md transition-colors hover:bg-[#145980]"
+>
+Mundo 4 · Arca de Noé
+</button>
+<button
+type="button"
+onClick={blurAfter(() => {
+tryLockLandscape();
+onSelectWorld(5);
+})}
+className="pointer-events-auto cursor-pointer rounded-xl border border-yellow-200/75 bg-[#3c2d5e]/94 px-3 py-2 font-display text-xs font-semibold text-amber-100 shadow-md transition-colors hover:bg-[#513d7d]"
+>
+Mundo 5 · Jardín Celestial
 </button>
 </div>
 </div>
@@ -452,6 +535,10 @@ hud.worldId === 1
 ? 'Mundo 2: Caverna Subterránea de Cristal'
 : hud.worldId === 2
 ? 'Mundo 3: Desierto Dorado del Éxodo'
+: hud.worldId === 3
+? 'Mundo 4: El Mar del Arca de Noé'
+: hud.worldId === 4
+? 'Mundo 5: El Jardín Celestial de las Nubes'
 : 'Mundo 1: Isla del Portal Dorado';
 
 return (
@@ -468,13 +555,13 @@ return (
 <div className="truncate text-[10px] text-amber-100/80">{hud.worldSubtitle}</div>
 </div>
 <div className="flex shrink-0 items-center gap-1">
-{([1, 2, 3] as WorldId[]).map((wId) => (
+{([1, 2, 3, 4, 5] as WorldId[]).map((wId) => (
 <button
 key={wId}
 type="button"
 onClick={blurAfter(() => onSelectWorld(wId))}
 title={`Viajar a ${WORLD_THEMES[wId].shortName}`}
-className={`h-7 w-7 cursor-pointer rounded-lg font-display text-xs font-bold transition-colors ${
+className={`h-6.5 w-6.5 cursor-pointer rounded-lg font-display text-[11px] font-bold transition-colors ${
 hud.worldId === wId
 ? 'border border-[#ffe28a] bg-[#d97b18] text-amber-50'
 : 'bg-[#170e06] text-amber-200/75 hover:bg-[#382312] hover:text-amber-50'
@@ -764,7 +851,7 @@ onPointerMove={handleJoyMove}
 onPointerUp={handleJoyUp}
 onPointerCancel={handleJoyUp}
 aria-label="Mover exploradora"
-className="pointer-events-auto fixed bottom-4 left-4 flex h-26 w-26 touch-none items-center justify-center rounded-full border-2 border-amber-200/55 bg-[#1b1209]/60 shadow-[0_6px_22px_rgba(0,0,0,0.45)] backdrop-blur-[2px] sm:h-28 sm:w-28"
+className="pointer-events-auto fixed bottom-4 left-4 flex h-26 w-26 touch-none items-center justify-center rounded-full border-2 border-amber-200/55 bg-[#1b1209]/72 shadow-[0_6px_22px_rgba(0,0,0,0.45)] sm:h-28 sm:w-28"
 >
 <div className="pointer-events-none absolute inset-3 rounded-full border border-amber-300/25" />
 <div

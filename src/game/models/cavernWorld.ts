@@ -30,28 +30,34 @@ createTempleStoneTextures,
 createWoodPlankTextures,
 } from '../textures';
 import {
-animateSharedWorldEntities,
-createBiblicalTreasureChest,
-createFriendlyNpcMesh,
-createSparklePool,
-createStarVisuals,
-createWindRingVisuals,
-seededRand,
-type MushroomVisual,
-type WorldBuildResult,
+  animateSharedWorldEntities,
+  createBiblicalTreasureChest,
+  createFriendlyNpcMesh,
+  createSparklePool,
+  createStarVisuals,
+  createWindRingVisuals,
+  seededRand,
+  type MushroomVisual,
+  type WorldBuildResult,
 } from './islandWorld';
+import {
+  animateAnimalRig,
+  createBatMesh,
+  createCaveAxolotlMesh,
+  createOwlMesh,
+  type AnimalRig,
+} from './animals';
 
 interface CavernCreature {
-kind: 'bat' | 'firefly' | 'cavefish' | 'owl';
-group: THREE.Group;
-leftWing?: THREE.Object3D;
-rightWing?: THREE.Object3D;
-originX: number;
-originY: number;
-originZ: number;
-phase: number;
-radius: number;
-speed: number;
+  kind: 'bat' | 'firefly' | 'cavefish' | 'owl';
+  group: THREE.Group;
+  rig?: AnimalRig;
+  originX: number;
+  originY: number;
+  originZ: number;
+  phase: number;
+  radius: number;
+  speed: number;
 }
 
 function createCrystalCluster(
@@ -127,149 +133,105 @@ return { group, flame };
 }
 
 function buildCavernCreatures(worldGroup: THREE.Group): CavernCreature[] {
-const creatures: CavernCreature[] = [];
+  const creatures: CavernCreature[] = [];
 
-// 1. Friendly Flapping Cave Bats gliding below the stalactite ceiling
-const batMat = new THREE.MeshStandardMaterial({
-color: 0x4b3c66,
-roughness: 0.65,
-});
-const batEarMat = new THREE.MeshStandardMaterial({
-color: 0xffa6c9,
-roughness: 0.5,
-});
-for (let i = 0; i < 6; i++) {
-const bg = new THREE.Group();
-const body = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 8), batMat);
-body.scale.set(0.9, 0.9, 1.3);
-bg.add(body);
-for (const s of [-0.1, 0.1]) {
-const ear = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.14, 5), batEarMat);
-ear.position.set(s, 0.22, 0.1);
-bg.add(ear);
-}
-const leftWing = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.04, 0.28), batMat);
-leftWing.position.set(-0.35, 0.04, 0);
-bg.add(leftWing);
-const rightWing = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.04, 0.28), batMat);
-rightWing.position.set(0.35, 0.04, 0);
-bg.add(rightWing);
+  // 1. Friendly Sculpted Cave Bats gliding below the stalactite ceiling
+  for (let i = 0; i < 6; i++) {
+    const rig = createBatMesh(1.18);
+    const ox = (seededRand(i * 7 + 1) - 0.5) * 44;
+    const oy = 13.5 + seededRand(i * 3 + 2) * 5.0;
+    const oz = (seededRand(i * 5 + 3) - 0.5) * 52;
+    rig.group.position.set(ox, oy, oz);
+    worldGroup.add(rig.group);
+    creatures.push({
+      kind: 'bat',
+      group: rig.group,
+      rig,
+      originX: ox,
+      originY: oy,
+      originZ: oz,
+      phase: i * 1.4,
+      radius: 5.5 + (i % 3) * 2.2,
+      speed: 1.15,
+    });
+  }
 
-const ox = (seededRand(i * 7 + 1) - 0.5) * 44;
-const oy = 13.5 + seededRand(i * 3 + 2) * 5.0;
-const oz = (seededRand(i * 5 + 3) - 0.5) * 52;
-bg.position.set(ox, oy, oz);
-worldGroup.add(bg);
-creatures.push({
-kind: 'bat',
-group: bg,
-leftWing,
-rightWing,
-originX: ox,
-originY: oy,
-originZ: oz,
-phase: i * 1.4,
-radius: 5.5 + (i % 3) * 2.2,
-speed: 1.15,
-});
-}
+  // 2. Glowing Giant Crystal Fireflies over the underground river & crystal lake
+  const fireflyMat = new THREE.MeshBasicMaterial({ color: 0x9eff80 });
+  const glowMat = new THREE.MeshBasicMaterial({
+    color: 0x56f7ff,
+    transparent: true,
+    opacity: 0.42,
+  });
+  for (let i = 0; i < 14; i++) {
+    const fg = new THREE.Group();
+    const core = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 8), fireflyMat);
+    fg.add(core);
+    const halo = new THREE.Mesh(new THREE.SphereGeometry(0.24, 8, 8), glowMat);
+    fg.add(halo);
 
-// 2. Glowing Giant Crystal Fireflies over the underground river & crystal lake
-const fireflyMat = new THREE.MeshBasicMaterial({ color: 0x9eff80 });
-const glowMat = new THREE.MeshBasicMaterial({
-color: 0x56f7ff,
-transparent: true,
-opacity: 0.42,
-});
-for (let i = 0; i < 14; i++) {
-const fg = new THREE.Group();
-const core = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 8), fireflyMat);
-fg.add(core);
-const halo = new THREE.Mesh(new THREE.SphereGeometry(0.24, 8, 8), glowMat);
-fg.add(halo);
+    const ox = -36 + seededRand(i * 11 + 4) * 72;
+    const oz = -24 + seededRand(i * 17 + 8) * 52;
+    const oy = Math.max(
+      CAVERN_WATER_LEVEL + 1.8,
+      getCavernGroundHeight(ox, oz) + 1.6,
+    );
+    fg.position.set(ox, oy, oz);
+    worldGroup.add(fg);
+    creatures.push({
+      kind: 'firefly',
+      group: fg,
+      originX: ox,
+      originY: oy,
+      originZ: oz,
+      phase: i * 0.9,
+      radius: 1.8,
+      speed: 1.8,
+    });
+  }
 
-const ox = -36 + seededRand(i * 11 + 4) * 72;
-const oz = -24 + seededRand(i * 17 + 8) * 52;
-const oy = Math.max(CAVERN_WATER_LEVEL + 1.8, getCavernGroundHeight(ox, oz) + 1.6);
-fg.position.set(ox, oy, oz);
-worldGroup.add(fg);
-creatures.push({
-kind: 'firefly',
-group: fg,
-originX: ox,
-originY: oy,
-originZ: oz,
-phase: i * 0.9,
-radius: 1.8,
-speed: 1.8,
-});
-}
+  // 3. Sculpted Bioluminescent Cave Axolotls swimming in the West Crystal Lake
+  for (let i = 0; i < 4; i++) {
+    const rig = createCaveAxolotlMesh(1.2);
+    const ox = -24 + (i % 2) * -6;
+    const oz = -10 - Math.floor(i / 2) * 8;
+    rig.group.position.set(ox, CAVERN_WATER_LEVEL + 0.14, oz);
+    worldGroup.add(rig.group);
+    creatures.push({
+      kind: 'cavefish',
+      group: rig.group,
+      rig,
+      originX: ox,
+      originY: CAVERN_WATER_LEVEL + 0.14,
+      originZ: oz,
+      phase: i * 1.6,
+      radius: 3.4,
+      speed: 1.25,
+    });
+  }
 
-// 3. Bioluminescent Cave Axolotls / Fish swimming in the West Crystal Lake
-const fishMat = new THREE.MeshStandardMaterial({
-color: 0x52fff0,
-emissive: 0x19a3b8,
-emissiveIntensity: 0.7,
-roughness: 0.25,
-});
-for (let i = 0; i < 4; i++) {
-const cg = new THREE.Group();
-const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.16, 0.55, 6, 10), fishMat);
-torso.rotation.x = Math.PI / 2;
-cg.add(torso);
-const tail = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.35, 6), fishMat);
-tail.rotation.x = Math.PI / 2;
-tail.position.z = -0.42;
-cg.add(tail);
-const ox = -24 + (i % 2) * -6;
-const oz = -10 - Math.floor(i / 2) * 8;
-cg.position.set(ox, CAVERN_WATER_LEVEL + 0.08, oz);
-worldGroup.add(cg);
-creatures.push({
-kind: 'cavefish',
-group: cg,
-originX: ox,
-originY: CAVERN_WATER_LEVEL + 0.08,
-originZ: oz,
-phase: i * 1.6,
-radius: 3.4,
-speed: 1.25,
-});
-}
+  // 4. Sculpted Cave Owls with facial discs & ear tufts gliding under skylight beams
+  for (let i = 0; i < 3; i++) {
+    const rig = createOwlMesh(1.22);
+    const ox = (i - 1) * 16;
+    const oy = 14.5 + i * 1.4;
+    const oz = -22 + i * 12;
+    rig.group.position.set(ox, oy, oz);
+    worldGroup.add(rig.group);
+    creatures.push({
+      kind: 'owl',
+      group: rig.group,
+      rig,
+      originX: ox,
+      originY: oy,
+      originZ: oz,
+      phase: i * 2.1,
+      radius: 6.5,
+      speed: 0.85,
+    });
+  }
 
-// 4. Gentle Cave Owls gliding under the skylight beams
-const owlMat = new THREE.MeshStandardMaterial({ color: 0xf7f2e8, roughness: 0.6 });
-for (let i = 0; i < 3; i++) {
-const og = new THREE.Group();
-const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.18, 0.32, 6, 8), owlMat);
-body.rotation.x = Math.PI / 2;
-og.add(body);
-const leftWing = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.04, 0.24), owlMat);
-leftWing.position.set(-0.28, 0.04, 0);
-og.add(leftWing);
-const rightWing = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.04, 0.24), owlMat);
-rightWing.position.set(0.28, 0.04, 0);
-og.add(rightWing);
-const ox = (i - 1) * 16;
-const oy = 14.5 + i * 1.4;
-const oz = -22 + i * 12;
-og.position.set(ox, oy, oz);
-worldGroup.add(og);
-creatures.push({
-kind: 'owl',
-group: og,
-leftWing,
-rightWing,
-originX: ox,
-originY: oy,
-originZ: oz,
-phase: i * 2.1,
-radius: 6.5,
-speed: 0.85,
-});
-}
-
-return creatures;
+  return creatures;
 }
 export function buildCavernWorld(
   starsDef: MagicStarDef[],
@@ -813,26 +775,29 @@ export function buildCavernWorld(
   }
   }
 
-  for (const c of creatures) {
-  const aTime = t * c.speed + c.phase;
-  if (c.kind === 'bat' || c.kind === 'owl') {
-  c.group.position.x = c.originX + Math.cos(aTime) * c.radius;
-  c.group.position.z = c.originZ + Math.sin(aTime) * c.radius;
-  c.group.position.y = c.originY + Math.sin(aTime * 2.2) * 0.65;
-  c.group.rotation.y = -aTime;
-  const flap = Math.sin(t * (c.kind === 'bat' ? 14 : 9) + c.phase) * 0.58;
-  if (c.leftWing) c.leftWing.rotation.z = flap;
-  if (c.rightWing) c.rightWing.rotation.z = -flap;
-  } else if (c.kind === 'firefly') {
-  c.group.position.x = c.originX + Math.sin(aTime) * c.radius;
-  c.group.position.y = c.originY + Math.sin(aTime * 1.6) * 0.55;
-  c.group.position.z = c.originZ + Math.cos(aTime * 0.8) * c.radius;
-  } else if (c.kind === 'cavefish') {
-  c.group.position.x = c.originX + Math.cos(aTime) * c.radius;
-  c.group.position.z = c.originZ + Math.sin(aTime) * c.radius;
-  c.group.rotation.y = -aTime;
-  }
-  }
+    for (const c of creatures) {
+      const aTime = t * c.speed + c.phase;
+      if (c.kind === 'bat' || c.kind === 'owl') {
+        c.group.position.x = c.originX + Math.cos(aTime) * c.radius;
+        c.group.position.z = c.originZ + Math.sin(aTime) * c.radius;
+        c.group.position.y = c.originY + Math.sin(aTime * 2.2) * 0.65;
+        c.group.rotation.y = -aTime;
+        if (c.rig) {
+          animateAnimalRig(c.rig, t, c.phase, c.kind === 'bat' ? 1.35 : 0.9);
+        }
+      } else if (c.kind === 'firefly') {
+        c.group.position.x = c.originX + Math.sin(aTime) * c.radius;
+        c.group.position.y = c.originY + Math.sin(aTime * 1.6) * 0.55;
+        c.group.position.z = c.originZ + Math.cos(aTime * 0.8) * c.radius;
+      } else if (c.kind === 'cavefish') {
+        c.group.position.x = c.originX + Math.cos(aTime) * c.radius;
+        c.group.position.z = c.originZ + Math.sin(aTime) * c.radius;
+        c.group.rotation.y = -aTime;
+        if (c.rig) {
+          animateAnimalRig(c.rig, t, c.phase, 1.25);
+        }
+      }
+    }
 
   animateSharedWorldEntities(
   t,

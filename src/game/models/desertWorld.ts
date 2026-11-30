@@ -35,29 +35,35 @@ createWoodPlankTextures,
 type TexturePair,
 } from '../textures';
 import {
-animateSharedWorldEntities,
-createBiblicalTreasureChest,
-createFriendlyNpcMesh,
-createSparklePool,
-createStarVisuals,
-createWindRingVisuals,
-seededRand,
-type MushroomVisual,
-type WorldBuildResult,
+  animateSharedWorldEntities,
+  createBiblicalTreasureChest,
+  createFriendlyNpcMesh,
+  createSparklePool,
+  createStarVisuals,
+  createWindRingVisuals,
+  seededRand,
+  type MushroomVisual,
+  type WorldBuildResult,
 } from './islandWorld';
+import {
+  animateAnimalRig,
+  createCamelMesh,
+  createEagleMesh,
+  createFoxMesh,
+  createLambMesh,
+  type AnimalRig,
+} from './animals';
 
 interface DesertCreature {
-kind: 'camel' | 'lamb' | 'eagle' | 'fox';
-group: THREE.Group;
-leftWing?: THREE.Object3D;
-rightWing?: THREE.Object3D;
-originX: number;
-originY: number;
-originZ: number;
-phase: number;
-radius: number;
-speed: number;
-collider?: SolidCollider;
+  kind: 'camel' | 'lamb' | 'eagle' | 'fox';
+  rig: AnimalRig;
+  originX: number;
+  originY: number;
+  originZ: number;
+  phase: number;
+  radius: number;
+  speed: number;
+  collider?: SolidCollider;
 }
 
 function createNomadTent(
@@ -101,215 +107,131 @@ return tent;
 }
 
 function buildDesertCreatures(worldGroup: THREE.Group): DesertCreature[] {
-const creatures: DesertCreature[] = [];
+  const creatures: DesertCreature[] = [];
 
-// 1. Sculpted 3D Dromedary Camels strolling in the desert dunes
-const camelMat = applyNintendoRimLight(
-new THREE.MeshStandardMaterial({ color: 0xcca062, roughness: 0.82 }),
-{ colorHex: 0xffe8b0, power: 2.6, strength: 0.24 },
-);
-const saddleMat = new THREE.MeshStandardMaterial({ color: 0xb8352a, roughness: 0.8 });
-(
-[
-[-14.5, 42.0, 0],
-[15.0, 34.0, 2.2],
-[-18.0, 8.0, 4.1],
-] as Array<[number, number, number]>
-).forEach(([cx, cz, phase]) => {
-const cg = new THREE.Group();
-const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.42, 0.95, 6, 10), camelMat);
-torso.rotation.x = Math.PI / 2;
-torso.position.y = 1.15;
-torso.castShadow = true;
-cg.add(torso);
+  // 1. Sculpted 3D Dromedary Camels strolling in the desert dunes
+  (
+    [
+      [-14.5, 42.0, 0],
+      [15.0, 34.0, 2.2],
+      [-18.0, 8.0, 4.1],
+    ] as Array<[number, number, number]>
+  ).forEach(([cx, cz, phase]) => {
+    const rig = createCamelMesh(1.06);
+    const cy = getDesertGroundHeight(cx, cz);
+    rig.group.position.set(cx, cy, cz);
+    worldGroup.add(rig.group);
+    creatures.push({
+      kind: 'camel',
+      rig,
+      originX: cx,
+      originY: cy,
+      originZ: cz,
+      phase,
+      radius: 3.4,
+      speed: 0.45,
+      collider: {
+        x: cx,
+        z: cz,
+        radius: 0.92,
+        minY: cy - 0.3,
+        maxY: cy + 2.15,
+        kind: 'animal',
+      },
+    });
+  });
 
-const hump = new THREE.Mesh(new THREE.SphereGeometry(0.4, 10, 8), camelMat);
-hump.scale.set(0.85, 1.15, 0.95);
-hump.position.set(0, 1.58, -0.05);
-cg.add(hump);
+  // 2. Sculpted Grazing Desert Lambs around the Emerald Oasis
+  (
+    [
+      [18.5, -3.5],
+      [21.0, -14.5],
+      [25.5, -2.5],
+      [33.5, -4.0],
+      [19.5, -10.0],
+    ] as Array<[number, number]>
+  ).forEach(([lx, lz], idx) => {
+    const rig = createLambMesh(1.06);
+    const ly = getDesertGroundHeight(lx, lz);
+    rig.group.position.set(lx, ly, lz);
+    worldGroup.add(rig.group);
+    creatures.push({
+      kind: 'lamb',
+      rig,
+      originX: lx,
+      originY: ly,
+      originZ: lz,
+      phase: idx * 1.4,
+      radius: 1.5,
+      speed: 0.85,
+      collider: {
+        x: lx,
+        z: lz,
+        radius: 0.62,
+        minY: ly - 0.25,
+        maxY: ly + 1.0,
+        kind: 'animal',
+      },
+    });
+  });
 
-const saddle = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.16, 0.6), saddleMat);
-saddle.position.set(0, 1.62, -0.05);
-cg.add(saddle);
+  // 3. Sculpted Golden Eagles soaring above the Red Canyon & Pyramid
+  (
+    [
+      [0, 19.5, 6.0, 11.0],
+      [-28, 17.5, -16.0, 9.5],
+      [28, 18.0, -22.0, 10.0],
+      [0, 21.0, -45.0, 12.0],
+    ] as Array<[number, number, number, number]>
+  ).forEach(([ex, ey, ez, rad], idx) => {
+    const rig = createEagleMesh(1.22);
+    rig.group.position.set(ex, ey, ez);
+    worldGroup.add(rig.group);
+    creatures.push({
+      kind: 'eagle',
+      rig,
+      originX: ex,
+      originY: ey,
+      originZ: ez,
+      phase: idx * 1.7,
+      radius: rad,
+      speed: 0.65,
+    });
+  });
 
-const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.18, 0.85, 8), camelMat);
-neck.rotation.x = -0.55;
-neck.position.set(0, 1.55, 0.72);
-cg.add(neck);
+  // 4. Sculpted Desert Fennec Foxes with oversized ears & bushy tails
+  (
+    [
+      [11, 22],
+      [-11, 20],
+      [8, -28],
+    ] as Array<[number, number]>
+  ).forEach(([fx, fz], idx) => {
+    const rig = createFoxMesh(1.14);
+    const fy = getDesertGroundHeight(fx, fz);
+    rig.group.position.set(fx, fy, fz);
+    worldGroup.add(rig.group);
+    creatures.push({
+      kind: 'fox',
+      rig,
+      originX: fx,
+      originY: fy,
+      originZ: fz,
+      phase: idx * 2.1,
+      radius: 2.2,
+      speed: 1.4,
+      collider: {
+        x: fx,
+        z: fz,
+        radius: 0.48,
+        minY: fy - 0.2,
+        maxY: fy + 0.8,
+        kind: 'animal',
+      },
+    });
+  });
 
-const head = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.28, 0.44), camelMat);
-head.position.set(0, 1.92, 0.98);
-cg.add(head);
-
-for (const lx of [-0.22, 0.22]) {
-for (const lz of [-0.42, 0.42]) {
-const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.06, 0.95, 8), camelMat);
-leg.position.set(lx, 0.48, lz);
-leg.castShadow = true;
-cg.add(leg);
-}
-}
-
-const cy = getDesertGroundHeight(cx, cz);
-cg.position.set(cx, cy, cz);
-worldGroup.add(cg);
-creatures.push({
-kind: 'camel',
-group: cg,
-originX: cx,
-originY: cy,
-originZ: cz,
-phase,
-radius: 3.4,
-speed: 0.45,
-collider: {
-x: cx,
-z: cz,
-radius: 0.92,
-minY: cy - 0.3,
-maxY: cy + 2.1,
-kind: 'animal',
-},
-});
-});
-
-// 2. Peaceful Grazing Desert Lambs around the Emerald Oasis
-const woolMat = new THREE.MeshStandardMaterial({ color: 0xfcf8ef, roughness: 0.9 });
-const faceMat = new THREE.MeshStandardMaterial({ color: 0x3b2d26, roughness: 0.7 });
-(
-[
-[18.5, -3.5],
-[21.0, -14.5],
-[25.5, -2.5],
-[33.5, -4.0],
-[19.5, -10.0],
-] as Array<[number, number]>
-).forEach(([lx, lz], idx) => {
-const lg = new THREE.Group();
-const wool = new THREE.Mesh(new THREE.SphereGeometry(0.38, 12, 10), woolMat);
-wool.scale.set(1.0, 0.9, 1.35);
-wool.position.y = 0.46;
-wool.castShadow = true;
-lg.add(wool);
-const head = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 10), faceMat);
-head.position.set(0, 0.64, 0.44);
-lg.add(head);
-for (const sx of [-0.15, 0.15]) {
-for (const sz of [-0.24, 0.24]) {
-const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.045, 0.36, 8), faceMat);
-leg.position.set(sx, 0.18, sz);
-lg.add(leg);
-}
-}
-const ly = getDesertGroundHeight(lx, lz);
-lg.position.set(lx, ly, lz);
-worldGroup.add(lg);
-creatures.push({
-kind: 'lamb',
-group: lg,
-originX: lx,
-originY: ly,
-originZ: lz,
-phase: idx * 1.4,
-radius: 1.5,
-speed: 0.85,
-collider: {
-x: lx,
-z: lz,
-radius: 0.62,
-minY: ly - 0.25,
-maxY: ly + 1.0,
-kind: 'animal',
-},
-});
-});
-
-// 3. Soaring Golden Desert Eagles circling above the Red Canyon & Pyramid
-const eagleMat = new THREE.MeshStandardMaterial({ color: 0x6e4422, roughness: 0.6 });
-const eagleHeadMat = new THREE.MeshStandardMaterial({ color: 0xf5ecd8, roughness: 0.5 });
-(
-[
-[0, 19.5, 6.0, 11.0],
-[-28, 17.5, -16.0, 9.5],
-[28, 18.0, -22.0, 10.0],
-[0, 21.0, -45.0, 12.0],
-] as Array<[number, number, number, number]>
-).forEach(([ex, ey, ez, rad], idx) => {
-const eg = new THREE.Group();
-const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.16, 0.45, 6, 8), eagleMat);
-torso.rotation.x = Math.PI / 2;
-eg.add(torso);
-const head = new THREE.Mesh(new THREE.SphereGeometry(0.15, 8, 8), eagleHeadMat);
-head.position.set(0, 0.06, 0.32);
-eg.add(head);
-const leftWing = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.04, 0.32), eagleMat);
-leftWing.position.set(-0.46, 0.04, 0);
-eg.add(leftWing);
-const rightWing = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.04, 0.32), eagleMat);
-rightWing.position.set(0.46, 0.04, 0);
-eg.add(rightWing);
-eg.position.set(ex, ey, ez);
-worldGroup.add(eg);
-creatures.push({
-kind: 'eagle',
-group: eg,
-leftWing,
-rightWing,
-originX: ex,
-originY: ey,
-originZ: ez,
-phase: idx * 1.7,
-radius: rad,
-speed: 0.65,
-});
-});
-
-// 4. Cute Desert Foxes (Fennec) trotting across the dunes
-const foxMat = new THREE.MeshStandardMaterial({ color: 0xe6a15c, roughness: 0.75 });
-(
-[
-[11, 22],
-[-11, 20],
-[8, -28],
-] as Array<[number, number]>
-).forEach(([fx, fz], idx) => {
-const fg = new THREE.Group();
-const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.15, 0.36, 6, 8), foxMat);
-body.rotation.x = Math.PI / 2;
-body.position.y = 0.26;
-fg.add(body);
-const head = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 8), foxMat);
-head.position.set(0, 0.38, 0.25);
-fg.add(head);
-for (const s of [-0.08, 0.08]) {
-const ear = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.22, 6), foxMat);
-ear.position.set(s, 0.56, 0.22);
-fg.add(ear);
-}
-const fy = getDesertGroundHeight(fx, fz);
-fg.position.set(fx, fy, fz);
-worldGroup.add(fg);
-creatures.push({
-kind: 'fox',
-group: fg,
-originX: fx,
-originY: fy,
-originZ: fz,
-phase: idx * 2.1,
-radius: 2.2,
-speed: 1.4,
-collider: {
-x: fx,
-z: fz,
-radius: 0.42,
-minY: fy - 0.2,
-maxY: fy + 0.72,
-kind: 'animal',
-},
-});
-});
-
-return creatures;
+  return creatures;
 }
 
 export function buildDesertWorld(
@@ -980,62 +902,63 @@ mv.capGroup.scale.set(1, 1, 1);
 }
 }
 
-for (const c of creatures) {
-const aTime = t * c.speed + c.phase;
-if (c.kind === 'camel') {
-const cx = c.originX + Math.cos(aTime) * c.radius;
-const cz = c.originZ + Math.sin(aTime) * c.radius;
-const cy = getDesertGroundHeight(cx, cz);
-c.group.position.set(cx, cy, cz);
-c.group.rotation.y = -aTime;
-if (c.collider) {
-c.collider.x = cx;
-c.collider.z = cz;
-c.collider.minY = cy - 0.3;
-c.collider.maxY = cy + 2.1;
-}
-} else if (c.kind === 'lamb') {
-const lx = c.originX + Math.cos(aTime * 0.6) * c.radius;
-const lz = c.originZ + Math.sin(aTime * 0.6) * c.radius;
-const ly = getDesertGroundHeight(lx, lz);
-c.group.position.set(
-lx,
-ly + Math.abs(Math.sin(aTime * 3.0)) * 0.08,
-lz,
-);
-c.group.rotation.y = -aTime * 0.6 + Math.PI;
-if (c.collider) {
-c.collider.x = lx;
-c.collider.z = lz;
-c.collider.minY = ly - 0.25;
-c.collider.maxY = ly + 1.0;
-}
-} else if (c.kind === 'eagle') {
-c.group.position.x = c.originX + Math.cos(aTime) * c.radius;
-c.group.position.z = c.originZ + Math.sin(aTime) * c.radius;
-c.group.position.y = c.originY + Math.sin(aTime * 1.8) * 0.8;
-c.group.rotation.y = -aTime;
-const flap = Math.sin(t * 7 + c.phase) * 0.35;
-if (c.leftWing) c.leftWing.rotation.z = flap;
-if (c.rightWing) c.rightWing.rotation.z = -flap;
-} else if (c.kind === 'fox') {
-const fx = c.originX + Math.sin(aTime) * c.radius;
-const fz = c.originZ + Math.cos(aTime * 0.8) * c.radius;
-const fy = getDesertGroundHeight(fx, fz);
-c.group.position.set(
-fx,
-fy + Math.abs(Math.sin(aTime * 4.5)) * 0.14,
-fz,
-);
-c.group.rotation.y = aTime;
-if (c.collider) {
-c.collider.x = fx;
-c.collider.z = fz;
-c.collider.minY = fy - 0.2;
-c.collider.maxY = fy + 0.72;
-}
-}
-}
+    for (const c of creatures) {
+      const aTime = t * c.speed + c.phase;
+      if (c.kind === 'camel') {
+        const cx = c.originX + Math.cos(aTime) * c.radius;
+        const cz = c.originZ + Math.sin(aTime) * c.radius;
+        const cy = getDesertGroundHeight(cx, cz);
+        c.rig.group.position.set(cx, cy, cz);
+        c.rig.group.rotation.y = -aTime;
+        animateAnimalRig(c.rig, t, c.phase, 0.8);
+        if (c.collider) {
+          c.collider.x = cx;
+          c.collider.z = cz;
+          c.collider.minY = cy - 0.3;
+          c.collider.maxY = cy + 2.15;
+        }
+      } else if (c.kind === 'lamb') {
+        const lx = c.originX + Math.cos(aTime * 0.6) * c.radius;
+        const lz = c.originZ + Math.sin(aTime * 0.6) * c.radius;
+        const ly = getDesertGroundHeight(lx, lz);
+        c.rig.group.position.set(
+          lx,
+          ly + Math.abs(Math.sin(aTime * 3.0)) * 0.08,
+          lz,
+        );
+        c.rig.group.rotation.y = -aTime * 0.6 + Math.PI;
+        animateAnimalRig(c.rig, t, c.phase, 1.0);
+        if (c.collider) {
+          c.collider.x = lx;
+          c.collider.z = lz;
+          c.collider.minY = ly - 0.25;
+          c.collider.maxY = ly + 1.0;
+        }
+      } else if (c.kind === 'eagle') {
+        c.rig.group.position.x = c.originX + Math.cos(aTime) * c.radius;
+        c.rig.group.position.z = c.originZ + Math.sin(aTime) * c.radius;
+        c.rig.group.position.y = c.originY + Math.sin(aTime * 1.8) * 0.8;
+        c.rig.group.rotation.y = -aTime;
+        animateAnimalRig(c.rig, t, c.phase, 0.85);
+      } else if (c.kind === 'fox') {
+        const fx = c.originX + Math.sin(aTime) * c.radius;
+        const fz = c.originZ + Math.cos(aTime * 0.8) * c.radius;
+        const fy = getDesertGroundHeight(fx, fz);
+        c.rig.group.position.set(
+          fx,
+          fy + Math.abs(Math.sin(aTime * 4.5)) * 0.12,
+          fz,
+        );
+        c.rig.group.rotation.y = aTime;
+        animateAnimalRig(c.rig, t, c.phase, 1.35);
+        if (c.collider) {
+          c.collider.x = fx;
+          c.collider.z = fz;
+          c.collider.minY = fy - 0.2;
+          c.collider.maxY = fy + 0.8;
+        }
+      }
+    }
 
 animateSharedWorldEntities(
 t,

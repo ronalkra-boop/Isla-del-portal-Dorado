@@ -2,20 +2,26 @@ import type { VoiceSpeakerId } from './storyCues.ts';
 
 export type GamePhaseState = 'title' | 'playing' | 'paused' | 'gameover';
 
-export type WorldId = 1 | 2 | 3;
+export type WorldId = 1 | 2 | 3 | 4 | 5;
 
 export type SunGemId = 'marina' | 'esmeralda' | 'celestial';
 
 export type BiblicalArtifactType =
-| 'menorah'
-| 'bible'
-| 'ark'
-| 'oil_lamp'
-| 'scroll_jar'
-| 'cornerstone'
-| 'manna'
-| 'staff_harp'
-| 'water_crown';
+  | 'menorah'
+  | 'bible'
+  | 'ark'
+  | 'oil_lamp'
+  | 'scroll_jar'
+  | 'cornerstone'
+  | 'manna'
+  | 'staff_harp'
+  | 'water_crown'
+  | 'olive_dove'
+  | 'galilee_net'
+  | 'rainbow_seal'
+  | 'tree_of_life'
+  | 'faith_shield'
+  | 'life_crown';
 
 export interface Vec3 {
 x: number;
@@ -177,10 +183,60 @@ fogDensity: 0.0017,
 hemiSkyHex: 0xffe5b8,
 hemiGroundHex: 0x8f5626,
 hemiIntensity: 0.64,
-sunHex: 0xffdf99,
-sunIntensity: 1.65,
-exposure: 0.96,
-},
+    sunHex: 0xffdf99,
+    sunIntensity: 1.65,
+    exposure: 0.96,
+  },
+  4: {
+    id: 4,
+    shortName: 'Arca de Noé',
+    name: 'Mundo 4 · El Mar del Arca de Noé',
+    subtitle: 'La Promesa del Arcoíris y los Animales de Dos en Dos',
+    bibleVerse:
+      'Génesis 9:13 · "Mi arco he puesto en las nubes, el cual será por señal del pacto."',
+    introCueId: 'world4_intro',
+    portalReadyCueId: 'portal_ready_w4',
+    victoryCueId: 'victory_w4',
+    wakaTipCueIds: ['w4_waka_tip_1', 'w4_waka_tip_2'],
+    bounceCueId: 'w4_first_spout',
+    skyZenithHex: 0x0e5ca8,
+    skyMidHex: 0x35a7db,
+    skyHorizonHex: 0xb7ebff,
+    sunGlowHex: 0xffe7a8,
+    fogHex: 0xaee4fa,
+    fogDensity: 0.0014,
+    hemiSkyHex: 0x9be2ff,
+    hemiGroundHex: 0x1e5c6b,
+    hemiIntensity: 0.62,
+    sunHex: 0xfff1cc,
+    sunIntensity: 1.6,
+    exposure: 0.95,
+  },
+  5: {
+    id: 5,
+    shortName: 'Jardín Celestial',
+    name: 'Mundo 5 · El Jardín Celestial de las Nubes',
+    subtitle: 'El Río de Agua de Vida y el Árbol de la Vida',
+    bibleVerse:
+      'Apocalipsis 22:1-2 · "Un río limpio de agua de vida, resplandeciente como cristal."',
+    introCueId: 'world5_intro',
+    portalReadyCueId: 'portal_ready_w5',
+    victoryCueId: 'victory_w5',
+    wakaTipCueIds: ['w5_waka_tip_1', 'w5_waka_tip_2'],
+    bounceCueId: 'w5_first_updraft',
+    skyZenithHex: 0x2a69c7,
+    skyMidHex: 0x7cb8f7,
+    skyHorizonHex: 0xffeac2,
+    sunGlowHex: 0xfff4bd,
+    fogHex: 0xe6ecfa,
+    fogDensity: 0.00125,
+    hemiSkyHex: 0xd9ecff,
+    hemiGroundHex: 0x7c8c5e,
+    hemiIntensity: 0.72,
+    sunHex: 0xfff0c4,
+    sunIntensity: 1.55,
+    exposure: 0.96,
+  },
 };
 
 export interface MagicStarDef {
@@ -223,17 +279,28 @@ radius: number;
 }
 
 export interface NpcDef {
-id:
-| 'captain'
-| 'mateo'
-| 'ixchel'
-| 'noe'
-| 'ester'
-| 'samuel'
-| 'miriam'
-| 'david'
-| 'caleb';
-speakerId: VoiceSpeakerId;
+  id:
+    | 'captain'
+    | 'mateo'
+    | 'ixchel'
+    | 'ana'
+    | 'noe'
+    | 'ester'
+    | 'samuel'
+    | 'lucas'
+    | 'miriam'
+    | 'david'
+    | 'caleb'
+    | 'josue'
+    | 'patriarca_noe'
+    | 'pedro'
+    | 'jonas'
+    | 'rebeca'
+    | 'elias'
+    | 'rut'
+    | 'salomon'
+    | 'gabriel';
+  speakerId: VoiceSpeakerId;
 name: string;
 role: string;
 x: number;
@@ -281,7 +348,7 @@ export const WATER_LEVEL = 0;
 export const STARS_TO_UNLOCK_FLIGHT = 4;
 export const TOTAL_STARS = 10;
 export const TOTAL_GEMS = 3;
-export const TOTAL_WORLDS = 3;
+export const TOTAL_WORLDS = 5;
 export const WORLD_PLAY_RADIUS = 102;
 export const TERRAIN_SIZE = 240;
 export const PORTAL_TRIGGER_RADIUS = 3.5;
@@ -298,6 +365,16 @@ export const DESERT_SPAWN_POS: Vec3 = { x: 0, y: 3.2, z: 48.0 };
 export const DESERT_PORTAL_POS: Vec3 = { x: 0, y: 12.4, z: -62.0 };
 export const DESERT_WATER_LEVEL = 0.65;
 export const DESERT_MAX_FLIGHT_Y = 34.0;
+
+export const ARK_SPAWN_POS: Vec3 = { x: 0, y: 3.2, z: 48.0 };
+export const ARK_PORTAL_POS: Vec3 = { x: 0, y: 11.8, z: -61.5 };
+export const ARK_WATER_LEVEL = 0;
+export const ARK_MAX_FLIGHT_Y = 36.0;
+
+export const CELESTIAL_SPAWN_POS: Vec3 = { x: 0, y: 4.5, z: 48.0 };
+export const CELESTIAL_PORTAL_POS: Vec3 = { x: 0, y: 13.4, z: -61.5 };
+export const CELESTIAL_WATER_LEVEL = -3.0;
+export const CELESTIAL_MAX_FLIGHT_Y = 38.0;
 
 export const PIRATE_SHIP_ORIGIN: Vec3 = { x: -35.0, y: 0.2, z: -15.5 };
 export const WATERFALL_POS: Vec3 = { x: 31.0, y: 0, z: -19.5 };
@@ -352,6 +429,70 @@ export const DESERT_PYRAMID_TIERS = [
 ];
 
 export const DESERT_OASIS_CENTER = { x: 28.0, z: -10.0 };
+
+export const ARK_HULL_BOUNDS = {
+  minX: -9.5,
+  maxX: 9.5,
+  minZ: -19.0,
+  maxZ: 18.5,
+  deckY: 5.4,
+  cabinMinX: -5.2,
+  cabinMaxX: 5.2,
+  cabinMinZ: -10.5,
+  cabinMaxZ: 7.5,
+  cabinRoofY: 8.6,
+};
+
+export const ARK_SOUTH_RAMP_BOUNDS = {
+  minX: -4.2,
+  maxX: 4.2,
+  minZ: 18.0,
+  maxZ: 29.0,
+  startY: 3.0,
+  endY: 5.4,
+};
+
+export const ARK_NORTH_BRIDGE_BOUNDS = {
+  minX: -3.6,
+  maxX: 3.6,
+  minZ: -35.0,
+  maxZ: -18.5,
+  southY: 5.4,
+  northY: 4.2,
+};
+
+export const ARK_RAFT_PILLARS: Array<{
+  x: number;
+  z: number;
+  topY: number;
+  radius: number;
+}> = [
+  { x: -14.5, z: -2.5, topY: 2.35, radius: 2.0 },
+  { x: -19.5, z: -6.5, topY: 2.85, radius: 1.95 },
+  { x: -24.5, z: -10.5, topY: 3.35, radius: 1.95 },
+  { x: -29.0, z: -13.5, topY: 3.9, radius: 2.1 },
+];
+
+export const CELESTIAL_BRIDGE_BOUNDS = {
+  minX: -5.2,
+  maxX: 5.2,
+  minZ: -35.0,
+  maxZ: 28.0,
+  baseY: 4.6,
+  archHeight: 1.6,
+};
+
+export const CELESTIAL_CLOUD_STONES: Array<{
+  x: number;
+  z: number;
+  topY: number;
+  radius: number;
+}> = [
+  { x: -14.5, z: -4.0, topY: 5.65, radius: 2.05 },
+  { x: -19.5, z: -7.5, topY: 5.95, radius: 2.0 },
+  { x: -24.5, z: -11.0, topY: 6.3, radius: 2.0 },
+  { x: -29.0, z: -14.0, topY: 6.65, radius: 2.15 },
+];
 
 function smoothstep(edge0: number, edge1: number, x: number): number {
 const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
@@ -653,40 +794,259 @@ return h;
 }
 
 // ============================================================================
+// WORLD 4 TERRAIN: NOAH'S ARK SEA & RAINBOW ARCHIPELAGO
+// ============================================================================
+export function getArkNaturalHeight(x: number, z: number): number {
+  let h = -3.6;
+
+  // South Harbor Island (spawn & pier around (0, 42))
+  const southDist = Math.hypot(x / 21.5, (z - 42.0) / 18.5);
+  const southMask = 1.0 - smoothstep(0.55, 1.04, southDist);
+  const southH =
+    3.1 +
+    Math.sin(x * 0.1 + 0.3) * Math.cos(z * 0.09) * 0.55 * southMask;
+  h = Math.max(h, lerp(-3.6, southH, southMask));
+
+  // West Sea-Stack Lighthouse Island (around (-35, -16))
+  const westDist = Math.hypot((x + 35.0) / 11.5, (z + 16.0) / 11.5);
+  const westMask = 1.0 - smoothstep(0.52, 1.04, westDist);
+  const westH = 4.6 + Math.sin(x * 0.14) * 0.25 * westMask;
+  h = Math.max(h, lerp(-3.6, westH, westMask));
+
+  // East Lagoon Beach & High Cliff Island (beach at (23, -3), high cliff at (34, -24))
+  const eastBeachDist = Math.hypot((x - 24.5) / 12.5, (z + 5.0) / 13.5);
+  const eastBeachMask = 1.0 - smoothstep(0.48, 1.05, eastBeachDist);
+  h = Math.max(h, lerp(-3.6, 2.55, eastBeachMask));
+
+  const eastCliffDist = Math.hypot((x - 34.0) / 11.5, (z + 24.0) / 11.5);
+  const eastCliffMask = 1.0 - smoothstep(0.45, 1.02, eastCliffDist);
+  h = Math.max(h, lerp(-3.6, 12.6, eastCliffMask));
+
+  // North Rainbow Sanctuary Island (entry plateau at z=-36..-44, rising ramp to z=-54..-68 at y=11.4)
+  const northDist = Math.hypot(x / 22.0, (z + 52.0) / 21.0);
+  const northMask = 1.0 - smoothstep(0.58, 1.05, northDist);
+  let northTargetH = 4.2;
+  if (z < -38.0) {
+    const t = smoothstep(-38.0, -54.0, z);
+    northTargetH = lerp(4.2, 11.4, t);
+  }
+  h = Math.max(h, lerp(-3.6, northTargetH, northMask));
+
+  return h;
+}
+
+export function getArkGroundHeight(x: number, z: number): number {
+  let h = getArkNaturalHeight(x, z);
+
+  // South Wooden Boarding Ramp from South Harbor to Noah's Ark
+  if (
+    x >= ARK_SOUTH_RAMP_BOUNDS.minX &&
+    x <= ARK_SOUTH_RAMP_BOUNDS.maxX &&
+    z >= ARK_SOUTH_RAMP_BOUNDS.minZ &&
+    z <= ARK_SOUTH_RAMP_BOUNDS.maxZ
+  ) {
+    const t =
+      (ARK_SOUTH_RAMP_BOUNDS.maxZ - z) /
+      (ARK_SOUTH_RAMP_BOUNDS.maxZ - ARK_SOUTH_RAMP_BOUNDS.minZ);
+    h = Math.max(
+      h,
+      lerp(ARK_SOUTH_RAMP_BOUNDS.startY, ARK_SOUTH_RAMP_BOUNDS.endY, t),
+    );
+  }
+
+  // Colossal Walkable Noah's Ark Hull Deck (tapered bow & stern)
+  if (
+    x >= ARK_HULL_BOUNDS.minX &&
+    x <= ARK_HULL_BOUNDS.maxX &&
+    z >= ARK_HULL_BOUNDS.minZ &&
+    z <= ARK_HULL_BOUNDS.maxZ
+  ) {
+    const halfLen = (ARK_HULL_BOUNDS.maxZ - ARK_HULL_BOUNDS.minZ) * 0.5;
+    const midZ = (ARK_HULL_BOUNDS.maxZ + ARK_HULL_BOUNDS.minZ) * 0.5;
+    const zNorm = Math.abs(z - midZ) / halfLen;
+    const hullWidthAtZ =
+      ARK_HULL_BOUNDS.maxX * (1.0 - 0.34 * smoothstep(0.55, 1.0, zNorm));
+    if (Math.abs(x) <= hullWidthAtZ) {
+      h = Math.max(h, ARK_HULL_BOUNDS.deckY);
+    }
+  }
+
+  // Walkable Upper Cabin Roof & Access Ramp on Noah's Ark
+  if (
+    x >= ARK_HULL_BOUNDS.cabinMinX &&
+    x <= ARK_HULL_BOUNDS.cabinMaxX &&
+    z >= ARK_HULL_BOUNDS.cabinMinZ &&
+    z <= ARK_HULL_BOUNDS.cabinMaxZ
+  ) {
+    h = Math.max(h, ARK_HULL_BOUNDS.cabinRoofY);
+  }
+  if (x >= -2.4 && x <= 2.4 && z >= 7.5 && z <= 13.5) {
+    const t = (13.5 - z) / 6.0;
+    h = Math.max(
+      h,
+      lerp(ARK_HULL_BOUNDS.deckY, ARK_HULL_BOUNDS.cabinRoofY, t),
+    );
+  }
+
+  // North Wooden Gangway Bridge from Ark Bow to Rainbow Sanctuary Island
+  if (
+    x >= ARK_NORTH_BRIDGE_BOUNDS.minX &&
+    x <= ARK_NORTH_BRIDGE_BOUNDS.maxX &&
+    z >= ARK_NORTH_BRIDGE_BOUNDS.minZ &&
+    z <= ARK_NORTH_BRIDGE_BOUNDS.maxZ
+  ) {
+    const t =
+      (ARK_NORTH_BRIDGE_BOUNDS.maxZ - z) /
+      (ARK_NORTH_BRIDGE_BOUNDS.maxZ - ARK_NORTH_BRIDGE_BOUNDS.minZ);
+    const arch = Math.sin(t * Math.PI) * 0.45;
+    h = Math.max(
+      h,
+      lerp(ARK_NORTH_BRIDGE_BOUNDS.southY, ARK_NORTH_BRIDGE_BOUNDS.northY, t) +
+        arch,
+    );
+  }
+
+  // East wooden walkway linking Ark starboard to East Lagoon Beach
+  if (x >= 8.5 && x <= 17.5 && z >= -4.8 && z <= -1.2) {
+    const t = (x - 8.5) / 9.0;
+    h = Math.max(h, lerp(ARK_HULL_BOUNDS.deckY, 2.55, t));
+  }
+
+  // Floating Timber Rafts leading to West Lighthouse Island
+  for (const r of ARK_RAFT_PILLARS) {
+    if (Math.hypot(x - r.x, z - r.z) <= r.radius) {
+      h = Math.max(h, r.topY);
+    }
+  }
+
+  return h;
+}
+
+// ============================================================================
+// WORLD 5 TERRAIN: CELESTIAL CLOUD GARDEN & NEW JERUSALEM
+// ============================================================================
+export function getCelestialNaturalHeight(x: number, z: number): number {
+  let h = -4.5;
+
+  // South Cloud-Garden Arrival Island (center (0, 42))
+  const southDist = Math.hypot(x / 21.0, (z - 42.0) / 18.0);
+  const southMask = 1.0 - smoothstep(0.55, 1.04, southDist);
+  const southH =
+    4.5 +
+    Math.sin(x * 0.09) * Math.cos(z * 0.08) * 0.45 * southMask;
+  h = Math.max(h, lerp(-4.5, southH, southMask));
+
+  // Central Garden of Peace Floating Island (center (0, -2), radius 14.5)
+  const centerDist = Math.hypot(x / 14.5, (z + 2.0) / 13.5);
+  const centerMask = 1.0 - smoothstep(0.58, 1.04, centerDist);
+  h = Math.max(h, lerp(-4.5, 5.8, centerMask));
+
+  // West Tree of Life Floating Island (center (-35, -16))
+  const westDist = Math.hypot((x + 35.0) / 12.2, (z + 16.0) / 12.2);
+  const westMask = 1.0 - smoothstep(0.52, 1.04, westDist);
+  h = Math.max(h, lerp(-4.5, 6.85, westMask));
+
+  // East Lower Cloud-Garden Terrace (center (22, -3.5))
+  const eastLowDist = Math.hypot((x - 22.5) / 11.0, (z + 3.5) / 11.5);
+  const eastLowMask = 1.0 - smoothstep(0.52, 1.04, eastLowDist);
+  h = Math.max(h, lerp(-4.5, 5.2, eastLowMask));
+
+  // East High Watchtower Alabaster Terrace (center (35, -24))
+  const eastHighDist = Math.hypot((x - 35.0) / 11.2, (z + 24.0) / 11.2);
+  const eastHighMask = 1.0 - smoothstep(0.48, 1.02, eastHighDist);
+  h = Math.max(h, lerp(-4.5, 14.5, eastHighMask));
+
+  // North Golden City Sanctuary Floating Island (entry at z=-35, rising stairs to z=-54..-68 at y=13.0)
+  const northDist = Math.hypot(x / 23.0, (z + 52.0) / 21.5);
+  const northMask = 1.0 - smoothstep(0.58, 1.05, northDist);
+  let northH = 5.2;
+  if (z < -36.5) {
+    const t = smoothstep(-36.5, -54.0, z);
+    northH = lerp(5.2, 13.0, t);
+  }
+  h = Math.max(h, lerp(-4.5, northH, northMask));
+
+  return h;
+}
+
+export function getCelestialGroundHeight(x: number, z: number): number {
+  let h = getCelestialNaturalHeight(x, z);
+
+  // Grand Marble Sky-Viaduct Bridge (connects South -> Central Plaza -> North Sanctuary)
+  if (
+    x >= CELESTIAL_BRIDGE_BOUNDS.minX &&
+    x <= CELESTIAL_BRIDGE_BOUNDS.maxX &&
+    z >= CELESTIAL_BRIDGE_BOUNDS.minZ &&
+    z <= CELESTIAL_BRIDGE_BOUNDS.maxZ
+  ) {
+    const t =
+      (z - CELESTIAL_BRIDGE_BOUNDS.minZ) /
+      (CELESTIAL_BRIDGE_BOUNDS.maxZ - CELESTIAL_BRIDGE_BOUNDS.minZ);
+    const arch = Math.sin(t * Math.PI) * CELESTIAL_BRIDGE_BOUNDS.archHeight;
+    h = Math.max(h, CELESTIAL_BRIDGE_BOUNDS.baseY + arch);
+  }
+
+  // East Marble Causeway linking Central Plaza to East Lower Terrace
+  if (x >= 10.0 && x <= 16.5 && z >= -5.2 && z <= -1.2) {
+    const t = (x - 10.0) / 6.5;
+    h = Math.max(h, lerp(5.8, 5.2, t));
+  }
+
+  // Floating Marble Cloud-Stones leading to the West Tree of Life Island
+  for (const s of CELESTIAL_CLOUD_STONES) {
+    if (Math.hypot(x - s.x, z - s.z) <= s.radius) {
+      h = Math.max(h, s.topY);
+    }
+  }
+
+  return h;
+}
+
+// ============================================================================
 // UNIFIED WORLD HELPERS
 // ============================================================================
 export function getWorldGroundHeight(
-worldId: WorldId,
-x: number,
-z: number,
+  worldId: WorldId,
+  x: number,
+  z: number,
 ): number {
-if (worldId === 2) return getCavernGroundHeight(x, z);
-if (worldId === 3) return getDesertGroundHeight(x, z);
-return getIslandGroundHeight(x, z);
+  if (worldId === 2) return getCavernGroundHeight(x, z);
+  if (worldId === 3) return getDesertGroundHeight(x, z);
+  if (worldId === 4) return getArkGroundHeight(x, z);
+  if (worldId === 5) return getCelestialGroundHeight(x, z);
+  return getIslandGroundHeight(x, z);
 }
 
 export function getWorldSpawnPos(worldId: WorldId): Vec3 {
-if (worldId === 2) return CAVERN_SPAWN_POS;
-if (worldId === 3) return DESERT_SPAWN_POS;
-return SPAWN_POS;
+  if (worldId === 2) return CAVERN_SPAWN_POS;
+  if (worldId === 3) return DESERT_SPAWN_POS;
+  if (worldId === 4) return ARK_SPAWN_POS;
+  if (worldId === 5) return CELESTIAL_SPAWN_POS;
+  return SPAWN_POS;
 }
 
 export function getWorldPortalPos(worldId: WorldId): Vec3 {
-if (worldId === 2) return CAVERN_PORTAL_POS;
-if (worldId === 3) return DESERT_PORTAL_POS;
-return TEMPLE_PORTAL_POS;
+  if (worldId === 2) return CAVERN_PORTAL_POS;
+  if (worldId === 3) return DESERT_PORTAL_POS;
+  if (worldId === 4) return ARK_PORTAL_POS;
+  if (worldId === 5) return CELESTIAL_PORTAL_POS;
+  return TEMPLE_PORTAL_POS;
 }
 
 export function getWorldWaterLevel(worldId: WorldId): number {
-if (worldId === 2) return CAVERN_WATER_LEVEL;
-if (worldId === 3) return DESERT_WATER_LEVEL;
-return WATER_LEVEL;
+  if (worldId === 2) return CAVERN_WATER_LEVEL;
+  if (worldId === 3) return DESERT_WATER_LEVEL;
+  if (worldId === 4) return ARK_WATER_LEVEL;
+  if (worldId === 5) return CELESTIAL_WATER_LEVEL;
+  return WATER_LEVEL;
 }
 
 export function getWorldMaxFlightY(worldId: WorldId): number {
-if (worldId === 2) return CAVERN_MAX_FLIGHT_Y;
-if (worldId === 3) return DESERT_MAX_FLIGHT_Y;
-return 32;
+  if (worldId === 2) return CAVERN_MAX_FLIGHT_Y;
+  if (worldId === 3) return DESERT_MAX_FLIGHT_Y;
+  if (worldId === 4) return ARK_MAX_FLIGHT_Y;
+  if (worldId === 5) return CELESTIAL_MAX_FLIGHT_Y;
+  return 32;
 }
 
 export function createInitialMagicStars(): MagicStarDef[] {
@@ -728,19 +1088,49 @@ const x2 = getDesertCanyonCenterX(z2);
 const z3 = 6.0; // Right under the giant Natural Sandstone Arch!
 const x3 = getDesertCanyonCenterX(z3);
 
-return [
-{ id: 0, x: x0, y: getDesertGroundHeight(x0, z0) + 1.25, z: z0, isSkyStar: false },
-{ id: 1, x: x1, y: getDesertGroundHeight(x1, z1) + 1.3, z: z1, isSkyStar: false },
-{ id: 2, x: x2, y: getDesertGroundHeight(x2, z2) + 1.3, z: z2, isSkyStar: false },
-{ id: 3, x: x3, y: getDesertGroundHeight(x3, z3) + 1.35, z: z3, isSkyStar: false },
-{ id: 4, x: -24.5, y: getDesertGroundHeight(-24.5, -16.0) + 1.4, z: -16.0, isSkyStar: false },
-{ id: 5, x: 23.0, y: getDesertGroundHeight(23.0, -14.0) + 1.4, z: -14.0, isSkyStar: false },
-{ id: 6, x: 0, y: getDesertGroundHeight(0, -32.0) + 1.4, z: -32.0, isSkyStar: false },
-{ id: 7, x: -5.0, y: 13.0, z: -14.0, isSkyStar: true },
-{ id: 8, x: 5.0, y: 16.0, z: -28.0, isSkyStar: true },
-{ id: 9, x: 0.0, y: 18.6, z: -41.0, isSkyStar: true },
-];
-}
+    return [
+      { id: 0, x: x0, y: getDesertGroundHeight(x0, z0) + 1.25, z: z0, isSkyStar: false },
+      { id: 1, x: x1, y: getDesertGroundHeight(x1, z1) + 1.3, z: z1, isSkyStar: false },
+      { id: 2, x: x2, y: getDesertGroundHeight(x2, z2) + 1.3, z: z2, isSkyStar: false },
+      { id: 3, x: x3, y: getDesertGroundHeight(x3, z3) + 1.35, z: z3, isSkyStar: false },
+      { id: 4, x: -24.5, y: getDesertGroundHeight(-24.5, -16.0) + 1.4, z: -16.0, isSkyStar: false },
+      { id: 5, x: 23.0, y: getDesertGroundHeight(23.0, -14.0) + 1.4, z: -14.0, isSkyStar: false },
+      { id: 6, x: 0, y: getDesertGroundHeight(0, -32.0) + 1.4, z: -32.0, isSkyStar: false },
+      { id: 7, x: -5.0, y: 13.0, z: -14.0, isSkyStar: true },
+      { id: 8, x: 5.0, y: 16.0, z: -28.0, isSkyStar: true },
+      { id: 9, x: 0.0, y: 18.6, z: -41.0, isSkyStar: true },
+    ];
+  }
+
+  if (worldId === 4) {
+    return [
+      { id: 0, x: 0.0, y: getArkGroundHeight(0, 41.0) + 1.25, z: 41.0, isSkyStar: false },
+      { id: 1, x: 0.0, y: getArkGroundHeight(0, 24.0) + 1.3, z: 24.0, isSkyStar: false },
+      { id: 2, x: 0.0, y: getArkGroundHeight(0, 10.5) + 1.35, z: 10.5, isSkyStar: false },
+      { id: 3, x: 0.0, y: getArkGroundHeight(0, -2.0) + 1.35, z: -2.0, isSkyStar: false },
+      { id: 4, x: -19.5, y: 2.85 + 1.35, z: -6.5, isSkyStar: false },
+      { id: 5, x: 22.0, y: getArkGroundHeight(22.0, -7.0) + 1.4, z: -7.0, isSkyStar: false },
+      { id: 6, x: 0.0, y: getArkGroundHeight(0, -30.0) + 1.35, z: -30.0, isSkyStar: false },
+      { id: 7, x: -4.5, y: 13.2, z: -14.0, isSkyStar: true },
+      { id: 8, x: 4.5, y: 16.0, z: -28.0, isSkyStar: true },
+      { id: 9, x: 0.0, y: 18.0, z: -40.5, isSkyStar: true },
+    ];
+  }
+
+  if (worldId === 5) {
+    return [
+      { id: 0, x: 0.0, y: getCelestialGroundHeight(0, 40.5) + 1.25, z: 40.5, isSkyStar: false },
+      { id: 1, x: 0.0, y: getCelestialGroundHeight(0, 22.0) + 1.3, z: 22.0, isSkyStar: false },
+      { id: 2, x: 0.0, y: getCelestialGroundHeight(0, 8.0) + 1.35, z: 8.0, isSkyStar: false },
+      { id: 3, x: 0.0, y: getCelestialGroundHeight(0, -4.0) + 1.35, z: -4.0, isSkyStar: false },
+      { id: 4, x: -19.5, y: 5.95 + 1.35, z: -7.5, isSkyStar: false },
+      { id: 5, x: 22.5, y: getCelestialGroundHeight(22.5, -5.0) + 1.4, z: -5.0, isSkyStar: false },
+      { id: 6, x: 0.0, y: getCelestialGroundHeight(0, -31.0) + 1.35, z: -31.0, isSkyStar: false },
+      { id: 7, x: -5.0, y: 14.5, z: -14.0, isSkyStar: true },
+      { id: 8, x: 5.0, y: 17.4, z: -28.0, isSkyStar: true },
+      { id: 9, x: 0.0, y: 19.6, z: -40.5, isSkyStar: true },
+    ];
+  }
 
 // World 1 (Tropical Island)
 const star0Z = 42.0;
@@ -834,20 +1224,102 @@ y: 14.3,
 z: -28.0,
 cueId: 'w3_gem_esmeralda',
 },
-{
-id: 'celestial',
-name: 'Cántaro de Agua Viva y Corona',
-artifactType: 'water_crown',
-bibleVerse: 'Juan 4:14 · Santiago 1:12',
-shortMeaning: 'El Agua Viva del Espíritu y la Corona de Vida prometida por Jesús.',
-colorHex: 0xffe066,
-x: 0.0,
-y: 19.2,
-z: -48.0,
-cueId: 'w3_gem_celestial',
-},
-];
-}
+      {
+        id: 'celestial',
+        name: 'Cántaro de Agua Viva y Corona',
+        artifactType: 'water_crown',
+        bibleVerse: 'Juan 4:14 · Santiago 1:12',
+        shortMeaning: 'El Agua Viva del Espíritu y la Corona de Vida prometida por Jesús.',
+        colorHex: 0xffe066,
+        x: 0.0,
+        y: 19.2,
+        z: -48.0,
+        cueId: 'w3_gem_celestial',
+      },
+    ];
+  }
+
+  if (worldId === 4) {
+    return [
+      {
+        id: 'marina',
+        name: 'Paloma con Rama de Olivo',
+        artifactType: 'olive_dove',
+        bibleVerse: 'Génesis 8:11',
+        shortMeaning: 'Señal de paz y del nuevo comienzo que Dios trajo después del diluvio.',
+        colorHex: 0x45e3ff,
+        x: -35.0,
+        y: 5.95,
+        z: -16.0,
+        cueId: 'w4_gem_marina',
+      },
+      {
+        id: 'esmeralda',
+        name: 'Red de Pescadores y Panes',
+        artifactType: 'galilee_net',
+        bibleVerse: 'Mateo 4:19 · Juan 6:9',
+        shortMeaning: 'Jesús nos llama a seguirlo y compartir su amor con todos.',
+        colorHex: 0x3ef0a5,
+        x: 34.0,
+        y: 13.95,
+        z: -24.0,
+        cueId: 'w4_gem_esmeralda',
+      },
+      {
+        id: 'celestial',
+        name: 'Arcoíris y Sello de la Promesa',
+        artifactType: 'rainbow_seal',
+        bibleVerse: 'Génesis 9:13',
+        shortMeaning: 'El arcoíris en las nubes recuerda que Dios siempre cumple sus promesas.',
+        colorHex: 0xffd24c,
+        x: 0.0,
+        y: 18.6,
+        z: -47.5,
+        cueId: 'w4_gem_celestial',
+      },
+    ];
+  }
+
+  if (worldId === 5) {
+    return [
+      {
+        id: 'marina',
+        name: 'Fruto del Árbol de la Vida',
+        artifactType: 'tree_of_life',
+        bibleVerse: 'Apocalipsis 22:2',
+        shortMeaning: 'El árbol junto al río de cristal que trae vida y sanidad eterna.',
+        colorHex: 0x62f2ff,
+        x: -35.0,
+        y: 8.2,
+        z: -16.0,
+        cueId: 'w5_gem_marina',
+      },
+      {
+        id: 'esmeralda',
+        name: 'Escudo de la Fe y Armadura de Luz',
+        artifactType: 'faith_shield',
+        bibleVerse: 'Efesios 6:16',
+        shortMeaning: 'La fe, la verdad y la paz protegen nuestro corazón cada día.',
+        colorHex: 0x72ffad,
+        x: 35.0,
+        y: 15.85,
+        z: -24.0,
+        cueId: 'w5_gem_esmeralda',
+      },
+      {
+        id: 'celestial',
+        name: 'Corona de Vida y Perla Preciosa',
+        artifactType: 'life_crown',
+        bibleVerse: 'Apocalipsis 2:10 · Mateo 13:46',
+        shortMeaning: 'El Reino de los Cielos y la amistad con Jesús valen más que todo.',
+        colorHex: 0xffe478,
+        x: 0.0,
+        y: 20.4,
+        z: -47.5,
+        cueId: 'w5_gem_celestial',
+      },
+    ];
+  }
 
 // World 1 (Tropical Island)
 return [
@@ -924,16 +1396,56 @@ const spots: Array<{ x: number; z: number; bounceVy: number; capColor: number }>
 { x: 31.5, z: -26.0, bounceVy: 16.0, capColor: 0xffb142 },
 { x: -18.0, z: -6.0, bounceVy: 12.6, capColor: 0xffc857 },
 ];
-return spots.map((s, id) => ({
-id,
-x: s.x,
-y: getDesertGroundHeight(s.x, s.z),
-z: s.z,
-radius: 1.75,
-bounceVy: s.bounceVy,
-capColor: s.capColor,
-}));
-}
+    return spots.map((s, id) => ({
+      id,
+      x: s.x,
+      y: getDesertGroundHeight(s.x, s.z),
+      z: s.z,
+      radius: 1.75,
+      bounceVy: s.bounceVy,
+      capColor: s.capColor,
+    }));
+  }
+
+  if (worldId === 4) {
+    // Sparkling Sea Water-Spout Geysers leading from East Lagoon Beach up to East Cliff (34, -24, y=12.6)
+    const spots: Array<{ x: number; z: number; bounceVy: number; capColor: number }> = [
+      { x: 24.0, z: -8.0, bounceVy: 14.2, capColor: 0x3be8ff },
+      { x: 26.8, z: -13.0, bounceVy: 14.8, capColor: 0x52f5d4 },
+      { x: 28.5, z: -17.5, bounceVy: 15.6, capColor: 0x3be8ff },
+      { x: 30.8, z: -21.2, bounceVy: 16.2, capColor: 0x7bf5ff },
+      { x: -12.0, z: 33.0, bounceVy: 13.0, capColor: 0x52f5d4 },
+    ];
+    return spots.map((s, id) => ({
+      id,
+      x: s.x,
+      y: Math.max(0.2, getArkGroundHeight(s.x, s.z)),
+      z: s.z,
+      radius: 1.85,
+      bounceVy: s.bounceVy,
+      capColor: s.capColor,
+    }));
+  }
+
+  if (worldId === 5) {
+    // Luminous Golden Cloud-Draft Pads leading from East Lower Terrace up to High Watchtower (35, -24, y=14.5)
+    const spots: Array<{ x: number; z: number; bounceVy: number; capColor: number }> = [
+      { x: 24.5, z: -7.5, bounceVy: 14.4, capColor: 0xffe484 },
+      { x: 27.2, z: -12.5, bounceVy: 15.0, capColor: 0x8eeeff },
+      { x: 29.2, z: -17.0, bounceVy: 15.8, capColor: 0xffe484 },
+      { x: 31.4, z: -21.0, bounceVy: 16.4, capColor: 0x9bffd0 },
+      { x: -12.5, z: 33.5, bounceVy: 13.2, capColor: 0xffe484 },
+    ];
+    return spots.map((s, id) => ({
+      id,
+      x: s.x,
+      y: Math.max(5.0, getCelestialGroundHeight(s.x, s.z)),
+      z: s.z,
+      radius: 1.85,
+      bounceVy: s.bounceVy,
+      capColor: s.capColor,
+    }));
+  }
 
 // World 1: Bouncy Jungle Mushrooms
 const spots: Array<{ x: number; z: number; bounceVy: number; capColor: number }> = [
@@ -969,14 +1481,32 @@ return [
 ];
 }
 
-if (worldId === 3) {
-return [
-{ id: 0, x: -5.0, y: 13.0, z: -14.0, radius: 3.1 },
-{ id: 1, x: 5.0, y: 16.0, z: -28.0, radius: 3.1 },
-{ id: 2, x: 0.0, y: 18.6, z: -41.0, radius: 3.1 },
-{ id: 3, x: 0.0, y: 19.2, z: -48.0, radius: 3.2 },
-];
-}
+  if (worldId === 3) {
+    return [
+      { id: 0, x: -5.0, y: 13.0, z: -14.0, radius: 3.1 },
+      { id: 1, x: 5.0, y: 16.0, z: -28.0, radius: 3.1 },
+      { id: 2, x: 0.0, y: 18.6, z: -41.0, radius: 3.1 },
+      { id: 3, x: 0.0, y: 19.2, z: -48.0, radius: 3.2 },
+    ];
+  }
+
+  if (worldId === 4) {
+    return [
+      { id: 0, x: -4.5, y: 13.2, z: -14.0, radius: 3.15 },
+      { id: 1, x: 4.5, y: 16.0, z: -28.0, radius: 3.15 },
+      { id: 2, x: 0.0, y: 18.0, z: -40.5, radius: 3.15 },
+      { id: 3, x: 0.0, y: 18.6, z: -47.5, radius: 3.25 },
+    ];
+  }
+
+  if (worldId === 5) {
+    return [
+      { id: 0, x: -5.0, y: 14.5, z: -14.0, radius: 3.15 },
+      { id: 1, x: 5.0, y: 17.4, z: -28.0, radius: 3.15 },
+      { id: 2, x: 0.0, y: 19.6, z: -40.5, radius: 3.15 },
+      { id: 3, x: 0.0, y: 20.4, z: -47.5, radius: 3.25 },
+    ];
+  }
 
 return [
 { id: 0, x: -4.5, y: 10.5, z: -14.0, radius: 3.0 },
@@ -987,130 +1517,270 @@ return [
 }
 
 export function createIslandNpcs(worldId: WorldId = 1): NpcDef[] {
-if (worldId === 2) {
-const defs: Array<Omit<NpcDef, 'y'>> = [
-{
-id: 'noe',
-speakerId: 'MineroNoe',
-name: 'Minero Noé',
-role: 'Guardián de Antorchas',
-x: -14.0,
-z: -3.5,
-yaw: 1.05,
-cueId: 'npc_noe',
-interactRadius: 5.4,
-},
-{
-id: 'ester',
-speakerId: 'Ester',
-name: 'Arqueóloga Ester',
-role: 'Buscadora de Rollos',
-x: 16.5,
-z: -3.0,
-yaw: -0.9,
-cueId: 'npc_ester',
-interactRadius: 5.4,
-},
-{
-id: 'samuel',
-speakerId: 'Samuel',
-name: 'Anciano Samuel',
-role: 'Sabio del Santuario',
-x: -5.2,
-z: -31.5,
-yaw: 0.45,
-cueId: 'npc_samuel',
-interactRadius: 5.6,
-},
-];
-return defs.map((d) => ({
-...d,
-y: getCavernGroundHeight(d.x, d.z),
-}));
-}
+  if (worldId === 2) {
+    const defs: Array<Omit<NpcDef, 'y'>> = [
+      {
+        id: 'lucas',
+        speakerId: 'Lucas',
+        name: 'Cronista Lucas',
+        role: 'Médico y Escritor',
+        x: 8.5,
+        z: 34.0,
+        yaw: -0.75,
+        cueId: 'npc_lucas',
+        interactRadius: 5.4,
+      },
+      {
+        id: 'noe',
+        speakerId: 'MineroNoe',
+        name: 'Minero Noé',
+        role: 'Guardián de Antorchas',
+        x: -14.0,
+        z: -3.5,
+        yaw: 1.05,
+        cueId: 'npc_noe',
+        interactRadius: 5.4,
+      },
+      {
+        id: 'ester',
+        speakerId: 'Ester',
+        name: 'Arqueóloga Ester',
+        role: 'Buscadora de Rollos',
+        x: 16.5,
+        z: -3.0,
+        yaw: -0.9,
+        cueId: 'npc_ester',
+        interactRadius: 5.4,
+      },
+      {
+        id: 'samuel',
+        speakerId: 'Samuel',
+        name: 'Anciano Samuel',
+        role: 'Sabio del Santuario',
+        x: -5.2,
+        z: -31.5,
+        yaw: 0.45,
+        cueId: 'npc_samuel',
+        interactRadius: 5.6,
+      },
+    ];
+    return defs.map((d) => ({
+      ...d,
+      y: getCavernGroundHeight(d.x, d.z),
+    }));
+  }
 
-if (worldId === 3) {
-const defs: Array<Omit<NpcDef, 'y'>> = [
-{
-id: 'miriam',
-speakerId: 'Miriam',
-name: 'Guía Miriam',
-role: 'Guía del Campamento',
-x: -10.5,
-z: 36.0,
-yaw: 0.85,
-cueId: 'npc_miriam',
-interactRadius: 5.5,
-},
-{
-id: 'david',
-speakerId: 'David',
-name: 'Pastor David',
-role: 'Pastor del Oasis',
-x: 17.5,
-z: -5.5,
-yaw: -0.95,
-cueId: 'npc_david',
-interactRadius: 5.5,
-},
-{
-id: 'caleb',
-speakerId: 'Caleb',
-name: 'Anciano Caleb',
-role: 'Guardián de Promesa',
-x: -5.2,
-z: -33.5,
-yaw: 0.45,
-cueId: 'npc_caleb',
-interactRadius: 5.6,
-},
-];
-return defs.map((d) => ({
-...d,
-y: getDesertGroundHeight(d.x, d.z),
-}));
-}
+  if (worldId === 3) {
+    const defs: Array<Omit<NpcDef, 'y'>> = [
+      {
+        id: 'miriam',
+        speakerId: 'Miriam',
+        name: 'Guía Miriam',
+        role: 'Guía del Campamento',
+        x: -10.5,
+        z: 36.0,
+        yaw: 0.85,
+        cueId: 'npc_miriam',
+        interactRadius: 5.5,
+      },
+      {
+        id: 'josue',
+        speakerId: 'Josue',
+        name: 'Valiente Josué',
+        role: 'Capitán de Fe',
+        x: 10.5,
+        z: 35.0,
+        yaw: -0.85,
+        cueId: 'npc_josue',
+        interactRadius: 5.5,
+      },
+      {
+        id: 'david',
+        speakerId: 'David',
+        name: 'Pastor David',
+        role: 'Pastor del Oasis',
+        x: 17.5,
+        z: -5.5,
+        yaw: -0.95,
+        cueId: 'npc_david',
+        interactRadius: 5.5,
+      },
+      {
+        id: 'caleb',
+        speakerId: 'Caleb',
+        name: 'Anciano Caleb',
+        role: 'Guardián de Promesa',
+        x: -5.2,
+        z: -33.5,
+        yaw: 0.45,
+        cueId: 'npc_caleb',
+        interactRadius: 5.6,
+      },
+    ];
+    return defs.map((d) => ({
+      ...d,
+      y: getDesertGroundHeight(d.x, d.z),
+    }));
+  }
 
-const defs: Array<Omit<NpcDef, 'y'>> = [
-{
-id: 'captain',
-speakerId: 'CapitanCoral',
-name: 'Capitán Coral',
-role: 'Pirata Amigable',
-x: -16.5,
-z: -4.0,
-yaw: 1.15,
-cueId: 'npc_captain',
-interactRadius: 5.2,
-},
-{
-id: 'mateo',
-speakerId: 'Mateo',
-name: 'Explorador Mateo',
-role: 'Guía de la Selva',
-x: 19.5,
-z: -5.5,
-yaw: -0.9,
-cueId: 'npc_mateo',
-interactRadius: 5.2,
-},
-{
-id: 'ixchel',
-speakerId: 'Ixchel',
-name: 'Sabia Ixchel',
-role: 'Guardiana del Templo',
-x: -4.6,
-z: -33.8,
-yaw: 0.45,
-cueId: 'npc_ixchel',
-interactRadius: 5.5,
-},
-];
+  if (worldId === 4) {
+    const defs: Array<Omit<NpcDef, 'y'>> = [
+      {
+        id: 'pedro',
+        speakerId: 'Pedro',
+        name: 'Pescador Pedro',
+        role: 'Marinero de Galilea',
+        x: 8.5,
+        z: 36.5,
+        yaw: -0.75,
+        cueId: 'npc_pedro',
+        interactRadius: 5.5,
+      },
+      {
+        id: 'patriarca_noe',
+        speakerId: 'PatriarcaNoe',
+        name: 'Patriarca Noé',
+        role: 'Constructor del Arca',
+        x: -4.6,
+        z: 11.5,
+        yaw: 0.6,
+        cueId: 'npc_patriarca_noe',
+        interactRadius: 5.6,
+      },
+      {
+        id: 'jonas',
+        speakerId: 'Jonas',
+        name: 'Navegante Jonás',
+        role: 'Testigo de la Ballena',
+        x: 23.0,
+        z: -3.0,
+        yaw: -0.9,
+        cueId: 'npc_jonas',
+        interactRadius: 5.5,
+      },
+      {
+        id: 'rebeca',
+        speakerId: 'Rebeca',
+        name: 'Rebeca del Arcoíris',
+        role: 'Guardiana de la Promesa',
+        x: -5.2,
+        z: -37.5,
+        yaw: 0.45,
+        cueId: 'npc_rebeca',
+        interactRadius: 5.6,
+      },
+    ];
+    return defs.map((d) => ({
+      ...d,
+      y: getArkGroundHeight(d.x, d.z),
+    }));
+  }
 
-return defs.map((d) => ({
-...d,
-y: getIslandGroundHeight(d.x, d.z),
-}));
+  if (worldId === 5) {
+    const defs: Array<Omit<NpcDef, 'y'>> = [
+      {
+        id: 'elias',
+        speakerId: 'Elias',
+        name: 'Profeta Elías',
+        role: 'Profeta de las Alturas',
+        x: -8.5,
+        z: 36.5,
+        yaw: 0.75,
+        cueId: 'npc_elias',
+        interactRadius: 5.5,
+      },
+      {
+        id: 'rut',
+        speakerId: 'Rut',
+        name: 'Rut la Fiel',
+        role: 'Amiga del Jardín',
+        x: -6.8,
+        z: -2.0,
+        yaw: 0.9,
+        cueId: 'npc_rut',
+        interactRadius: 5.5,
+      },
+      {
+        id: 'salomon',
+        speakerId: 'Salomon',
+        name: 'Rey Salomón',
+        role: 'Rey Sabio',
+        x: 21.5,
+        z: -3.5,
+        yaw: -0.9,
+        cueId: 'npc_salomon',
+        interactRadius: 5.5,
+      },
+      {
+        id: 'gabriel',
+        speakerId: 'Gabriel',
+        name: 'Mensajero Gabriel',
+        role: 'Guardián Celestial',
+        x: -5.4,
+        z: -36.5,
+        yaw: 0.45,
+        cueId: 'npc_gabriel',
+        interactRadius: 5.6,
+      },
+    ];
+    return defs.map((d) => ({
+      ...d,
+      y: getCelestialGroundHeight(d.x, d.z),
+    }));
+  }
+
+  // World 1 (Tropical Island)
+  const defs: Array<Omit<NpcDef, 'y'>> = [
+    {
+      id: 'ana',
+      speakerId: 'Ana',
+      name: 'Pescadora Ana',
+      role: 'Amiga de la Costa',
+      x: 10.5,
+      z: 36.0,
+      yaw: -0.8,
+      cueId: 'npc_ana',
+      interactRadius: 5.3,
+    },
+    {
+      id: 'captain',
+      speakerId: 'CapitanCoral',
+      name: 'Capitán Coral',
+      role: 'Pirata Amigable',
+      x: -16.5,
+      z: -4.0,
+      yaw: 1.15,
+      cueId: 'npc_captain',
+      interactRadius: 5.2,
+    },
+    {
+      id: 'mateo',
+      speakerId: 'Mateo',
+      name: 'Explorador Mateo',
+      role: 'Guía de la Selva',
+      x: 19.5,
+      z: -5.5,
+      yaw: -0.9,
+      cueId: 'npc_mateo',
+      interactRadius: 5.2,
+    },
+    {
+      id: 'ixchel',
+      speakerId: 'Ixchel',
+      name: 'Sabia Ixchel',
+      role: 'Guardiana del Templo',
+      x: -4.6,
+      z: -33.8,
+      yaw: 0.45,
+      cueId: 'npc_ixchel',
+      interactRadius: 5.5,
+    },
+  ];
+
+  return defs.map((d) => ({
+    ...d,
+    y: getIslandGroundHeight(d.x, d.z),
+  }));
 }
 
 export function createInitialPlayerState(worldId: WorldId = 1): PlayerSimState {

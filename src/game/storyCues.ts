@@ -1,15 +1,26 @@
 export type VoiceSpeakerId =
-| 'Waka'
-| 'Holy'
-| 'CapitanCoral'
-| 'Mateo'
-| 'Ixchel'
-| 'MineroNoe'
-| 'Ester'
-| 'Samuel'
-| 'David'
-| 'Miriam'
-| 'Caleb';
+  | 'Waka'
+  | 'Holy'
+  | 'CapitanCoral'
+  | 'Mateo'
+  | 'Ixchel'
+  | 'Ana'
+  | 'MineroNoe'
+  | 'Ester'
+  | 'Samuel'
+  | 'Lucas'
+  | 'David'
+  | 'Miriam'
+  | 'Caleb'
+  | 'Josue'
+  | 'PatriarcaNoe'
+  | 'Pedro'
+  | 'Jonas'
+  | 'Rebeca'
+  | 'Elias'
+  | 'Rut'
+  | 'Salomon'
+  | 'Gabriel';
 
 export type PrebuiltVoiceName = 'Puck' | 'Zephyr' | 'Kore' | 'Fenrir' | 'Charon';
 
@@ -94,39 +105,119 @@ style:
 pitch: 1.05,
 rate: 1.0,
 },
-Caleb: {
-voiceName: 'Fenrir',
-style:
-'Brave, warm, encouraging desert elder speaking with steadfast faith to children in Latin American Spanish, heroic storybook warmth.',
-pitch: 0.91,
-rate: 0.96,
-},
+  Caleb: {
+    voiceName: 'Fenrir',
+    style:
+      'Brave, warm, encouraging desert elder speaking with steadfast faith to children in Latin American Spanish, heroic storybook warmth.',
+    pitch: 0.91,
+    rate: 0.96,
+  },
+  // Additional World 1-3 NPCs
+  Ana: {
+    voiceName: 'Kore',
+    style:
+      'Warm, cheerful, friendly coastal fisherwoman speaking warmly to children in Latin American Spanish, gentle joyful seaside cadence.',
+    pitch: 1.04,
+    rate: 1.0,
+  },
+  Lucas: {
+    voiceName: 'Charon',
+    style:
+      'Kind, thoughtful, gentle biblical physician and chronicler speaking clearly and lovingly to children in Latin American Spanish.',
+    pitch: 0.98,
+    rate: 0.98,
+  },
+  Josue: {
+    voiceName: 'Fenrir',
+    style:
+      'Courageous, uplifting, energetic biblical leader encouraging children with bold faith in Latin American Spanish, inspiring warm voice.',
+    pitch: 0.94,
+    rate: 1.0,
+  },
+  // World 4 NPCs (Noah's Ark Sea)
+  PatriarcaNoe: {
+    voiceName: 'Fenrir',
+    style:
+      'Loving, grandfatherly, deeply wise and joyful patriarch Noah speaking warmly to children in Latin American Spanish, reassuring nautical storybook tone.',
+    pitch: 0.88,
+    rate: 0.94,
+  },
+  Pedro: {
+    voiceName: 'Charon',
+    style:
+      'Enthusiastic, big-hearted, energetic fisherman apostle speaking cheerfully to children in Latin American Spanish, lively friendly warmth.',
+    pitch: 0.96,
+    rate: 1.02,
+  },
+  Jonas: {
+    voiceName: 'Puck',
+    style:
+      'Playful, expressive, slightly dramatic yet joyful sea traveler telling his whale story to children in Latin American Spanish, fun lighthearted tone.',
+    pitch: 1.02,
+    rate: 1.01,
+  },
+  Rebeca: {
+    voiceName: 'Zephyr',
+    style:
+      'Sweet, bright, hospitable young biblical heroine speaking gently and joyfully to children in Latin American Spanish.',
+    pitch: 1.06,
+    rate: 1.0,
+  },
+  // World 5 NPCs (Celestial Cloud Garden)
+  Elias: {
+    voiceName: 'Fenrir',
+    style:
+      'Noble, inspiring, warm-hearted prophet speaking with wonder and gentleness to children in Latin American Spanish, majestic storybook clarity.',
+    pitch: 0.9,
+    rate: 0.95,
+  },
+  Rut: {
+    voiceName: 'Kore',
+    style:
+      'Tender, faithful, loving young woman speaking with warmth and kindness to children in Latin American Spanish, gentle melodic tone.',
+    pitch: 1.05,
+    rate: 0.99,
+  },
+  Salomon: {
+    voiceName: 'Charon',
+    style:
+      'Wise, regal, friendly king sharing proverbs with warmth and delight to children in Latin American Spanish, calm noble voice.',
+    pitch: 0.93,
+    rate: 0.96,
+  },
+  Gabriel: {
+    voiceName: 'Zephyr',
+    style:
+      'Radiant, peaceful, joyful celestial messenger speaking clearly with awe and encouragement to children in Latin American Spanish.',
+    pitch: 1.03,
+    rate: 0.98,
+  },
 };
 
 export function getSpeakerVoiceProfile(speaker: string): VoiceProfile {
-if (speaker === 'Oli') {
-return SPEAKER_VOICE_PROFILES.Holy;
-}
-return (
-SPEAKER_VOICE_PROFILES[speaker as VoiceSpeakerId] ??
-SPEAKER_VOICE_PROFILES.Holy
-);
+  if (speaker === 'Oli') {
+    return SPEAKER_VOICE_PROFILES.Holy;
+  }
+  return (
+    SPEAKER_VOICE_PROFILES[speaker as VoiceSpeakerId] ??
+    SPEAKER_VOICE_PROFILES.Holy
+  );
 }
 
 /**
-* Strips any accidental stage tags, speaker prefixes, or emojis before sending text to TTS.
-*/
+ * Strips any accidental stage tags, speaker prefixes, or emojis before sending text to TTS.
+ */
 export function sanitizeSpokenText(raw: string): string {
-return raw
-.replace(/<[^>]+>/g, ' ')
-.replace(/\|[^|]+\|/g, ' ')
-.replace(
-/^(Waka|Holy|Oli|CapitanCoral|Mateo|Ixchel|MineroNoe|Ester|Samuel|David|Miriam|Caleb)\s*:\s*/i,
-'',
-)
-.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '')
-.replace(/\s+/g, ' ')
-.trim();
+  return raw
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/\|[^|]+\|/g, ' ')
+    .replace(
+      /^(Waka|Holy|Oli|CapitanCoral|Mateo|Ixchel|Ana|MineroNoe|Ester|Samuel|Lucas|David|Miriam|Caleb|Josue|PatriarcaNoe|Pedro|Jonas|Rebeca|Elias|Rut|Salomon|Gabriel)\s*:\s*/i,
+      '',
+    )
+    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '')
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
 export interface StoryDialogueLine {
@@ -357,11 +448,48 @@ wakaHint:
 'Empieza con la palabra más hermosa y poderosa del cielo: ¡Amar!',
 wrongReply:
 '¡Mmm, esa no es! Recuerda lo que Jesús nos enseñó sobre el amor en el corazón.',
-rewardMessage:
-'¡Maravilloso! Amar a Dios y amar a nuestro prójimo resume toda la enseñanza de Jesús.',
-},
-},
-// --- Cofres de Tesoros Bíblicos (Mundo 1) ---
+      rewardMessage:
+        '¡Maravilloso! Amar a Dios y amar a nuestro prójimo resume toda la enseñanza de Jesús.',
+    },
+  },
+
+  npc_ana: {
+    id: 'npc_ana',
+    title: 'Reto Bíblico de la Pescadora Ana',
+    subtitle: 'La Alegría de Compartir en la Costa',
+    bibleVerse:
+      'Juan 6:9-11 · "Aquí está un muchacho, que tiene cinco panes de cebada y dos pececillos."',
+    lines: [
+      line(
+        'Ana',
+        'Pescadora Ana',
+        '¡Hola, Holy y Waka! Qué alegría verlas explorar nuestra isla. Cada mañana veo a los delfines saltar y recuerdo cuando un niño compartió sus panes y pececillos con Jesús y Él multiplicó el alimento para miles de personas.',
+      ),
+      line(
+        'Waka',
+        'Waka la Guacamaya',
+        '¡Qué milagro tan delicioso! Cuando compartimos lo poquito que tenemos con Jesús, Él hace cosas maravillosas.',
+      ),
+    ],
+    quiz: {
+      npcSpeaker: 'Ana',
+      question:
+        '¿Qué compartió el niño con Jesús para que Él alimentara a toda una multitud con un gran milagro?',
+      options: [
+        'Cinco panes y dos pececillos',
+        'Cien cocos de la palmera',
+        'Un cofre lleno de conchas marinas',
+      ],
+      correctIndex: 0,
+      wakaHint:
+        'Pista costera: eran cinco alimentos horneados y dos amiguitos del mar.',
+      wrongReply:
+        '¡Jajaja, cien cocos habrían sido muy pesados! Recuerda el pequeño almuerzo que el niño entregó a Jesús.',
+      rewardMessage:
+        '¡Excelente! Con cinco panes y dos peces entregados con amor, Jesús hizo un milagro inolvidable.',
+    },
+  },
+  // --- Cofres de Tesoros Bíblicos (Mundo 1) ---
 gem_marina: {
 id: 'gem_marina',
 title: 'Tesoro Bíblico: El Candelero de Oro (La Menorá)',
@@ -563,12 +691,49 @@ wakaHint:
 'Pista firme como piedra: la casa aguantó la tormenta porque sus cimientos estaban sobre una gran roca.',
 wrongReply:
 '¡Ay, esa casa se caería con el primer viento! Elige el cimiento más fuerte que enseñó Jesús.',
-rewardMessage:
-'¡Sabia respuesta! Cuando escuchamos y practicamos las palabras de Jesús, nuestra vida está segura sobre la Roca Firme.',
-},
-},
+      rewardMessage:
+        '¡Sabia respuesta! Cuando escuchamos y practicamos las palabras de Jesús, nuestra vida está segura sobre la Roca Firme.',
+    },
+  },
 
-// --- Cofres de Tesoros Bíblicos (Mundo 2: Subterráneo) ---
+  npc_lucas: {
+    id: 'npc_lucas',
+    title: 'Reto Bíblico del Cronista Lucas',
+    subtitle: 'El Médico que Escribió las Historias de Jesús',
+    bibleVerse:
+      'Lucas 1:3-4 · "Me ha parecido también a mí escribirte con orden para que conozcas bien la verdad."',
+    lines: [
+      line(
+        'Lucas',
+        'Cronista Lucas',
+        '¡Bienvenidas a la caverna luminosa, Holy y Waka! Yo soy médico y escritor de historias verdaderas. Aquí anoto en mi diario todas las maravillas que Dios hace para cuidar y sanar a las personas.',
+      ),
+      line(
+        'Holy',
+        'Holy la Aventurera',
+        '¡Qué lindo trabajo, Lucas! Me encanta leer en la Biblia todas las parábolas llenas de amor que escribiste.',
+      ),
+    ],
+    quiz: {
+      npcSpeaker: 'Lucas',
+      question:
+        '¿Qué famosa parábola sobre ayudar a quien lo necesita escribió Lucas en su Evangelio?',
+      options: [
+        'La parábola del Buen Samaritano',
+        'La historia del murciélago astronauta',
+        'El cuento de las botas mágicas de piedra',
+      ],
+      correctIndex: 0,
+      wakaHint:
+        'Pista de guacamaya lectora: trata de un viajero bondadoso que ayudó y curó a un herido en el camino.',
+      wrongReply:
+        '¡Jajaja, murciélagos astronautas no salen en la Biblia! Busca la historia donde alguien muestra gran compasión.',
+      rewardMessage:
+        '¡Brillante! El Buen Samaritano nos enseña a amar y cuidar siempre a quien necesita ayuda.',
+    },
+  },
+
+  // --- Cofres de Tesoros Bíblicos (Mundo 2: Subterráneo) ---
 w2_gem_marina: {
 id: 'w2_gem_marina',
 title: 'Tesoro Bíblico: La Lámpara de Aceite Antigua',
@@ -644,13 +809,13 @@ line(
 'Waka la Guacamaya',
 '¡Salimos de la caverna hacia el sol brillante! ¡Mira esas dunas doradas, el gran arco de piedra roja, los camellos, las tiendas del campamento y un oasis verde con palmeras de dátiles!',
 ),
-line(
-'Holy',
-'Holy la Aventurera',
-'¡Es el Desierto del Éxodo y el Oasis de Promesa! Vamos a explorar la pirámide antigua, el oasis de las ovejitas y los remolinos de viento para descubrir los últimos tres Cofres Bíblicos.',
-),
-],
-},
+      line(
+        'Holy',
+        'Holy la Aventurera',
+        '¡Es el Desierto del Éxodo y el Oasis de Promesa! Vamos a explorar la pirámide antigua, el oasis de las ovejitas y los remolinos de viento para abrir los tres Cofres Bíblicos y despertar el portal hacia el Mar del Arca de Noé.',
+      ),
+    ],
+  },
 
 w3_first_whirlwind: {
 id: 'w3_first_whirlwind',
@@ -749,29 +914,66 @@ npc_caleb: {
   'Anciano Caleb',
   '¡Fuerza y valentía, pequeños aventureros! Al atravesar el gran arco de piedra y volar por los aros del sol sobre el cañón, hallarán el último cofre: el Cántaro de Agua Viva y la Corona de Vida.',
   ),
-  line(
-  'Waka',
-  'Waka la Guacamaya',
-  '¡Un último vuelo como águilas sobre el desierto, Holy! ¡Con ese cofre completaremos los tres mundos!',
-  ),
-  ],
-  quiz: {
-  npcSpeaker: 'Caleb',
-  question:
-  '¿Qué nos prometió Jesús cuando habló del Agua Viva que nunca se acaba?',
-  options: [
-  'Su Espíritu Santo y vida eterna que llenan el corazón de paz y alegría',
-  'Una piscina gigante en medio de las nubes',
-  'Agua salada del mar para beber',
-  ],
-  correctIndex: 0,
-  wakaHint:
-  'Pista del desierto: el Agua Viva de Jesús refresca nuestra alma con paz y vida eterna.',
-  wrongReply:
-  '¡Uy, el agua salada da más sed! Busca el regalo eterno que Jesús prometió para nuestro corazón.',
-  rewardMessage:
-  '¡Gloria a Dios! Jesús nos da el Agua Viva de su Espíritu y la promesa de la Corona de Vida.',
+      line(
+        'Waka',
+        'Waka la Guacamaya',
+        '¡A volar como águilas sobre el desierto, Holy! ¡Con ese cofre abriremos el portal hacia el gigantesco Mar del Arca de Noé!',
+      ),
+    ],
+    quiz: {
+      npcSpeaker: 'Caleb',
+      question:
+        '¿Qué nos prometió Jesús cuando habló del Agua Viva que nunca se acaba?',
+      options: [
+        'Su Espíritu Santo y vida eterna que llenan el corazón de paz y alegría',
+        'Una piscina gigante en medio de las nubes',
+        'Agua salada del mar para beber',
+      ],
+      correctIndex: 0,
+      wakaHint:
+        'Pista del desierto: el Agua Viva de Jesús refresca nuestra alma con paz y vida eterna.',
+      wrongReply:
+        '¡Uy, el agua salada da más sed! Busca el regalo eterno que Jesús prometió para nuestro corazón.',
+      rewardMessage:
+        '¡Gloria a Dios! Jesús nos da el Agua Viva de su Espíritu y la promesa de la Corona de Vida.',
+    },
   },
+
+  npc_josue: {
+    id: 'npc_josue',
+    title: 'Reto Bíblico del Valiente Josué',
+    subtitle: 'Fuerza y Valentía en el Camino',
+    bibleVerse:
+      'Josué 1:9 · "Esfuérzate y sé valiente; no temas ni desmayes, porque Jehová tu Dios estará contigo."',
+    lines: [
+      line(
+        'Josue',
+        'Valiente Josué',
+        '¡Ánimo y valentía, Holy y Waka! El desierto puede parecer inmenso, pero Dios nos prometió caminar siempre a nuestro lado. Si confiamos en Él, ningún obstáculo es demasiado grande.',
+      ),
+      line(
+        'Waka',
+        'Waka la Guacamaya',
+        '¡Me encanta ese versículo, Josué! ¡Con Dios a nuestro lado mis plumas no le temen ni a los remolinos de arena!',
+      ),
+    ],
+    quiz: {
+      npcSpeaker: 'Josue',
+      question:
+        '¿Qué promesa hermosa le dio Dios a Josué para que fuera fuerte y valiente?',
+      options: [
+        'Que Dios estaría con él adondequiera que fuera',
+        'Que tendría cien camellos voladores',
+        'Que nunca más tendría que caminar por la arena',
+      ],
+      correctIndex: 0,
+      wakaHint:
+        'Pista valiente: no estamos solos porque Dios prometió acompañarnos en todo lugar.',
+      wrongReply:
+        '¡Jajaja, camellos voladores serían muy graciosos! Busca la promesa de la compañía fiel de Dios.',
+      rewardMessage:
+        '¡Sí! Dios está contigo adondequiera que vayas, por eso puedes esforzarte y ser muy valiente.',
+    },
   },
 
   // --- Cofres de Tesoros Bíblicos (Mundo 3: Desierto) ---
@@ -875,152 +1077,752 @@ npc_caleb: {
   },
 
   portal_ready_w3: {
-  id: 'portal_ready_w3',
-  title: '¡El Portal de la Promesa Resplandece!',
-  bibleVerse: '2 Timoteo 4:7 · "He acabado la carrera, he guardado la fe."',
-  lines: [
-  line(
-  'Waka',
-  'Waka la Guacamaya',
-  '¡Lo logramos, Holy! ¡Los tres Cofres Bíblicos del desierto están abiertos! ¡Sube al santuario del Monte de la Promesa y cruza el Portal Dorado final!',
-  ),
-  line(
-  'Holy',
-  'Holy la Aventurera',
-  '¡Qué aventura tan inolvidable por la isla, la caverna y el desierto! ¡Vamos al Portal Dorado!',
-  ),
-  ],
+    id: 'portal_ready_w3',
+    title: '¡El Portal hacia el Mar del Arca de Noé Despertó!',
+    bibleVerse: 'Génesis 9:13 · "Mi arco he puesto en las nubes, el cual será por señal del pacto."',
+    lines: [
+      line(
+        'Waka',
+        'Waka la Guacamaya',
+        '¡Lo logramos, Holy! ¡Los tres Cofres Bíblicos del desierto están abiertos! ¡Sube al santuario del Monte de la Promesa y cruza el Portal Dorado hacia el gran Mar del Arca de Noé!',
+      ),
+      line(
+        'Holy',
+        'Holy la Aventurera',
+        '¡Qué emoción conocer el Arca de Noé y a todos los animales sobre el mar! ¡Vamos al Portal Dorado!',
+      ),
+    ],
+  },
+
+  portal_ready_w4: {
+    id: 'portal_ready_w4',
+    title: '¡El Portal hacia el Jardín Celestial Despertó!',
+    bibleVerse:
+      'Apocalipsis 22:1-2 · "Un río limpio de agua de vida, resplandeciente como cristal."',
+    lines: [
+      line(
+        'Waka',
+        'Waka la Guacamaya',
+        '¡Marineros victoriosos! ¡Abrimos los tres Cofres del Mar del Arca de Noé! ¡Mira debajo del gran arcoíris, el Portal Dorado se encendió para elevarnos al Jardín Celestial de las Nubes!',
+      ),
+      line(
+        'Holy',
+        'Holy la Aventurera',
+        '¡Qué maravilla, Waka! ¡Volemos debajo del arcoíris hacia el quinto y último mundo!',
+      ),
+    ],
+  },
+
+  portal_ready_w5: {
+    id: 'portal_ready_w5',
+    title: '¡El Portal Dorado de la Ciudad Celestial Resplandece!',
+    bibleVerse:
+      '2 Timoteo 4:7 · "He acabado la carrera, he guardado la fe."',
+    lines: [
+      line(
+        'Waka',
+        'Waka la Guacamaya',
+        '¡Increíble, Holy! ¡Abrimos los tres últimos Cofres Bíblicos del Jardín Celestial! ¡Sube a las Puertas de Perla y cruza el Portal Dorado final!',
+      ),
+      line(
+        'Holy',
+        'Holy la Aventurera',
+        '¡Qué aventura tan inolvidable por los cinco mundos bíblicos! ¡Vamos al Portal Dorado!',
+      ),
+    ],
   },
 
   portal_locked_hint: {
-  id: 'portal_locked_hint',
-  title: 'Faltan Cofres Bíblicos por Abrir',
-  lines: [
-  line(
-  'Waka',
-  'Waka la Guacamaya',
-  '¡Alto ahí, capitana! El Portal Dorado todavía está dormido. Primero debemos abrir los tres Cofres de Tesoros Bíblicos de este mundo.',
-  ),
-  ],
+    id: 'portal_locked_hint',
+    title: 'Faltan Cofres Bíblicos por Abrir',
+    lines: [
+      line(
+        'Waka',
+        'Waka la Guacamaya',
+        '¡Alto ahí, capitana! El Portal Dorado todavía está dormido. Primero debemos abrir los tres Cofres de Tesoros Bíblicos de este mundo.',
+      ),
+    ],
   },
 
   victory_w1: {
-  id: 'victory_w1',
-  title: '¡Isla del Portal Dorado Completada!',
-  lines: [
-  line(
-  'Waka',
-  'Waka la Guacamaya',
-  '¡Lo logramos, Holy! ¡Prepárate porque al cruzar este portal bajaremos a la increíble Caverna Subterránea de Cristal!',
-  ),
-  ],
+    id: 'victory_w1',
+    title: '¡Isla del Portal Dorado Completada!',
+    lines: [
+      line(
+        'Waka',
+        'Waka la Guacamaya',
+        '¡Lo logramos, Holy! ¡Prepárate porque al cruzar este portal bajaremos a la increíble Caverna Subterránea de Cristal!',
+      ),
+    ],
   },
 
   victory_w2: {
-  id: 'victory_w2',
-  title: '¡Caverna Subterránea Completada!',
-  lines: [
-  line(
-  'Waka',
-  'Waka la Guacamaya',
-  '¡Salimos victoriosos de las profundidades! ¡Ahora el Portal Dorado nos lleva al soleado Desierto Dorado del Éxodo!',
-  ),
-  ],
+    id: 'victory_w2',
+    title: '¡Caverna Subterránea Completada!',
+    lines: [
+      line(
+        'Waka',
+        'Waka la Guacamaya',
+        '¡Salimos victoriosos de las profundidades! ¡Ahora el Portal Dorado nos lleva al soleado Desierto Dorado del Éxodo!',
+      ),
+    ],
   },
 
   victory_w3: {
-  id: 'victory_w3',
-  title: '¡Gran Aventura Bíblica Completada!',
-  lines: [
-  line(
-  'Holy',
-  'Holy la Aventurera',
-  '¡Completamos los tres mundos y reunimos los nueve Tesoros Bíblicos! Gracias por acompañarme en esta gran aventura de fe.',
-  ),
-  line(
-  'Waka',
-  'Waka la Guacamaya',
-  '¡Eres la mejor exploradora del mundo, Holy! Podemos volver a visitar la isla, la caverna o el desierto cuando tú quieras.',
-  ),
-  ],
+    id: 'victory_w3',
+    title: '¡Desierto Dorado Completado!',
+    lines: [
+      line(
+        'Waka',
+        'Waka la Guacamaya',
+        '¡Bravo, Holy! ¡Ahora el Portal Dorado nos lleva navegando hacia el asombroso Mar del Arca de Noé!',
+      ),
+    ],
+  },
+
+  victory_w4: {
+    id: 'victory_w4',
+    title: '¡Mar del Arca de Noé Completado!',
+    lines: [
+      line(
+        'Waka',
+        'Waka la Guacamaya',
+        '¡Viento en popa, capitana! ¡El Portal del Arcoíris nos eleva ahora hasta el hermoso Jardín Celestial de las Nubes!',
+      ),
+    ],
+  },
+
+  victory_w5: {
+    id: 'victory_w5',
+    title: '¡Gran Aventura de los Cinco Mundos Completada!',
+    lines: [
+      line(
+        'Holy',
+        'Holy la Aventurera',
+        '¡Completamos los cinco mundos y reunimos los quince Tesoros Bíblicos! Desde la isla tropical hasta el Arca de Noé y el Jardín Celestial, gracias por caminar conmigo en esta aventura de fe.',
+      ),
+      line(
+        'Waka',
+        'Waka la Guacamaya',
+        '¡Eres la mejor exploradora de todos los cielos y mares, Holy! Podemos volver a visitar cualquiera de los cinco mundos cuando tú quieras.',
+      ),
+    ],
+  },
+
+  // ============================================================================
+  // MUNDO 4: EL MAR DEL ARCA DE NOÉ
+  // ============================================================================
+  world4_intro: {
+    id: 'world4_intro',
+    title: 'Mundo 4: El Mar del Arca de Noé',
+    subtitle: 'La Promesa del Arcoíris y los Animales de Dos en Dos',
+    bibleVerse:
+      'Génesis 9:13 · "Mi arco he puesto en las nubes, el cual será por señal del pacto."',
+    lines: [
+      line(
+        'Waka',
+        'Waka la Guacamaya',
+        '¡Al agua patos y guacamayas, Holy! ¡Mira frente a nosotros el inmenso Arca de Noé flotando sobre el mar turquesa, con elefantes, jirafas, leones, tortugas marinas, delfines y un arcoíris gigante!',
+      ),
+      line(
+        'Holy',
+        'Holy la Aventurera',
+        '¡Es maravilloso, Waka! Subamos a bordo del Arca para saludar a Noé, explorar la isla del faro y la laguna de los chorros de agua, y abrir los tres Cofres Bíblicos del mar.',
+      ),
+    ],
+  },
+
+  w4_first_spout: {
+    id: 'w4_first_spout',
+    title: '¡Chorro Marino Impulsor!',
+    lines: [
+      line(
+        'Waka',
+        'Waka la Guacamaya',
+        '¡Qué ducha tan refrescante, Holy! Estos chorros marinos nos impulsan derechito hasta el acantilado de la laguna.',
+      ),
+    ],
+  },
+
+  npc_patriarca_noe: {
+    id: 'npc_patriarca_noe',
+    title: 'Reto Bíblico del Patriarca Noé',
+    subtitle: 'A Bordo del Gran Arca de Madera',
+    bibleVerse:
+      'Génesis 6:22 · "Y lo hizo así Noé; hizo conforme a todo lo que Dios le mandó."',
+    lines: [
+      line(
+        'PatriarcaNoe',
+        'Patriarca Noé',
+        '¡Bienvenidas a bordo del Arca, queridas Holy y Waka! Dios me confió cuidar a todas estas parejas de animales durante el gran diluvio. Cruza por las balsas flotantes del oeste hasta la isla del faro para encontrar el Cofre de la Paloma con la Rama de Olivo.',
+      ),
+      line(
+        'Waka',
+        'Waka la Guacamaya',
+        '¡Me siento como en un zoológico flotante! ¡Vamos por esas balsas de madera hacia el faro, Holy!',
+      ),
+    ],
+    quiz: {
+      npcSpeaker: 'PatriarcaNoe',
+      question:
+        '¿Qué ave envió Noé desde el Arca y regresó con una hoja fresca de olivo anunciando que las aguas bajaban?',
+      options: [
+        'Una paloma blanca',
+        'Un pingüino con sombrero de marinero',
+        'Una gallina con paraguas',
+      ],
+      correctIndex: 0,
+      wakaHint:
+        'Pista emplumada: es un ave blanca muy mansa que simboliza la paz de Dios.',
+      wrongReply:
+        '¡Jajaja, un pingüino con sombrero habría sido muy chistoso! Recuerda el ave blanca que trajo la hoja de olivo.',
+      rewardMessage:
+        '¡Exacto! La paloma trajo la rama de olivo como señal de paz y de un nuevo comienzo dado por Dios.',
+    },
+  },
+
+  npc_pedro: {
+    id: 'npc_pedro',
+    title: 'Reto Bíblico del Pescador Pedro',
+    subtitle: 'Pescadores de Hombres en el Muelle',
+    bibleVerse:
+      'Mateo 4:19 · "Venid en pos de mí, y os haré pescadores de hombres."',
+    lines: [
+      line(
+        'Pedro',
+        'Pescador Pedro',
+        '¡Saludos desde el muelle, Holy y Waka! Antes yo lanzaba mis redes toda la noche en el mar de Galilea, hasta que Jesús me llamó a seguirlo y me enseñó a caminar sobre el agua confiando en Él.',
+      ),
+      line(
+        'Holy',
+        'Holy la Aventurera',
+        '¡Qué valiente eres, Pedro! Me encanta saber que cuando miramos a Jesús, Él siempre extiende su mano para sostenernos.',
+      ),
+    ],
+    quiz: {
+      npcSpeaker: 'Pedro',
+      question:
+        'Cuando Pedro caminó sobre el mar hacia Jesús y sintió miedo del viento, ¿qué hizo Jesús de inmediato?',
+      options: [
+        'Extendió su mano con amor y lo sostuvo a salvo',
+        'Le lanzó un salvavidas de coco',
+        'Se fue remando en otro barco',
+      ],
+      correctIndex: 0,
+      wakaHint:
+        'Pista del muelle: Jesús siempre está cerca y extiende su mano para rescatarnos.',
+      wrongReply:
+        '¡Jajaja, no existían salvavidas de coco! Piensa en el gesto lleno de amor que tuvo Jesús con Pedro.',
+      rewardMessage:
+        '¡Muy bien! Jesús siempre extiende su mano para sostenernos cuando confiamos en Él.',
+    },
+  },
+
+  npc_jonas: {
+    id: 'npc_jonas',
+    title: 'Reto Bíblico del Navegante Jonás',
+    subtitle: 'La Laguna de la Gran Ballena',
+    bibleVerse:
+      'Jonás 2:1-2 · "Invoqué en mi angustia a Jehová, y él me oyó."',
+    lines: [
+      line(
+        'Jonas',
+        'Navegante Jonás',
+        '¡Hola, exploradoras del mar! ¿Ven a esa enorme ballena amigable saltando en la laguna? Me recuerda cuando Dios me rescató en el mar y me dio una segunda oportunidad para obedecerlo. Usa los chorros de agua detrás de mí para subir al acantilado del cofre.',
+      ),
+      line(
+        'Waka',
+        'Waka la Guacamaya',
+        '¡Menos mal que esta ballena solo quiere jugar! ¡Rebotemos en los chorros de agua hasta la cima, Holy!',
+      ),
+    ],
+    quiz: {
+      npcSpeaker: 'Jonas',
+      question:
+        '¿Qué aprendió Jonás dentro del gran pez cuando oró a Dios desde lo profundo del mar?',
+      options: [
+        'Que Dios escucha nuestras oraciones y siempre perdona con gran misericordia',
+        'Que vivir dentro de una ballena es mejor que una casa',
+        'Que los peces saben tocar la guitarra',
+      ],
+      correctIndex: 0,
+      wakaHint:
+        'Pista marina: cuando Jonás oró arrepentido, Dios lo escuchó y le dio una nueva oportunidad.',
+      wrongReply:
+        '¡Uy, vivir dentro de un pez sería muy resbaloso! Busca la lección sobre el perdón y la misericordia de Dios.',
+      rewardMessage:
+        '¡Correcto! Dios escucha nuestra oración en cualquier lugar y siempre nos ama con gran misericordia.',
+    },
+  },
+
+  npc_rebeca: {
+    id: 'npc_rebeca',
+    title: 'Reto Bíblico de Rebeca del Arcoíris',
+    subtitle: 'El Santuario del Arco de la Promesa',
+    bibleVerse:
+      'Génesis 9:16 · "Estará el arco en las nubes, y lo veré, y me acordaré del pacto perpetuo."',
+    lines: [
+      line(
+        'Rebeca',
+        'Rebeca del Arcoíris',
+        '¡Bienvenidas al Santuario del Arcoíris, Holy y Waka! Sobre los aros marinos del cielo brilla el tercer cofre con el Sello de la Promesa. Cuando abran los tres cofres, el Portal Dorado las elevará hasta el Jardín Celestial de las Nubes.',
+      ),
+      line(
+        'Holy',
+        'Holy la Aventurera',
+        '¡Qué colores tan hermosos tiene este arcoíris! Volaremos entre los aros del cielo para abrir el cofre.',
+      ),
+    ],
+    quiz: {
+      npcSpeaker: 'Rebeca',
+      question:
+        '¿Qué promesa hermosa nos recuerda el arcoíris que Dios puso en las nubes después del diluvio?',
+      options: [
+        'La fidelidad de Dios y su promesa de amor y cuidado sobre toda la tierra',
+        'Que todos los días lloverán caramelos de colores',
+        'Que los barcos pueden volar como cohetes',
+      ],
+      correctIndex: 0,
+      wakaHint:
+        'Pista multicolor: el arcoíris es la señal del pacto fiel de Dios con Noé y toda la creación.',
+      wrongReply:
+        '¡Mmm, caramelos de colores sonarían ricos pero esa no es! Recuerda el pacto fiel de Dios.',
+      rewardMessage:
+        '¡Maravilloso! Cada vez que vemos un arcoíris recordamos que Dios siempre cumple sus promesas.',
+    },
+  },
+
+  w4_gem_marina: {
+    id: 'w4_gem_marina',
+    title: 'Tesoro Bíblico: La Paloma con Rama de Olivo',
+    subtitle: 'Señal de Paz y Nuevo Comienzo · Génesis 8',
+    bibleVerse:
+      'Génesis 8:11 · "Y la paloma volvió a él a la hora de la tarde; y he aquí que traía una hoja de olivo en el pico."',
+    lines: [
+      line(
+        'Waka',
+        'Waka la Guacamaya',
+        '¡Cruzamos las balsas hasta la isla del faro y abrimos el cofre! ¡Mira esa hermosa Paloma Dorada con su rama de olivo!',
+      ),
+      line(
+        'Holy',
+        'Holy la Aventurera',
+        'En la historia del Arca de Noé, la paloma trajo una hoja verde de olivo para anunciar que la tierra florecía otra vez. Nos enseña que Dios siempre trae paz, esperanza y nuevos comienzos después de cada tormenta.',
+      ),
+    ],
+  },
+
+  w4_gem_esmeralda: {
+    id: 'w4_gem_esmeralda',
+    title: 'Tesoro Bíblico: La Red de Pescadores y los Panes',
+    subtitle: 'El Llamado de Jesús en el Mar de Galilea',
+    bibleVerse:
+      'Mateo 4:19 y Juan 6:9 · "Venid en pos de mí, y os haré pescadores de hombres."',
+    lines: [
+      line(
+        'Holy',
+        'Holy la Aventurera',
+        '¡Subimos por los chorros marinos hasta la cima del acantilado y abrimos el cofre! ¡Son la Red de Pescadores de Galilea y los Panes del Milagro!',
+      ),
+      line(
+        'Waka',
+        'Waka la Guacamaya',
+        'Jesús invitó a sencillos pescadores como Pedro a seguirlo para compartir su amor con el mundo entero. Con Jesús en nuestra barca, nunca nos falta alegría ni propósito.',
+      ),
+    ],
+  },
+
+  w4_gem_celestial: {
+    id: 'w4_gem_celestial',
+    title: 'Tesoro Bíblico: El Arcoíris y Sello de la Promesa',
+    subtitle: 'El Pacto Fiel de Dios · Génesis 9',
+    bibleVerse:
+      'Génesis 9:13 · "Mi arco he puesto en las nubes, el cual será por señal del pacto."',
+    lines: [
+      line(
+        'Waka',
+        'Waka la Guacamaya',
+        '¡Volamos debajo del gran arcoíris y abrimos el tercer cofre del mar! ¡Es el Arcoíris de Cristal y Sello de la Promesa!',
+      ),
+      line(
+        'Holy',
+        'Holy la Aventurera',
+        'Dios pintó el arcoíris en el cielo como una señal eterna de su fidelidad y cuidado por cada familia y cada animal de la creación. Dios siempre cumple lo que promete.',
+      ),
+    ],
+  },
+
+  // ============================================================================
+  // MUNDO 5: EL JARDÍN CELESTIAL DE LAS NUBES
+  // ============================================================================
+  world5_intro: {
+    id: 'world5_intro',
+    title: 'Mundo 5: El Jardín Celestial de las Nubes',
+    subtitle: 'El Río de Agua de Vida y el Árbol de la Vida',
+    bibleVerse:
+      'Apocalipsis 22:1-2 · "Me mostró un río limpio de agua de vida, resplandeciente como cristal."',
+    lines: [
+      line(
+        'Waka',
+        'Waka la Guacamaya',
+        '¡Guau, Holy, llegamos por encima de las nubes! ¡Mira ese puente de mármol blanco con el río cristalino, el luminoso Árbol de la Vida y leones dorados jugando en paz junto a las ovejitas y venados!',
+      ),
+      line(
+        'Holy',
+        'Holy la Aventurera',
+        '¡Es como la promesa hermosa de la Biblia hecha realidad! Exploremos este jardín celestial con nuestros amigos para abrir los últimos tres Cofres Bíblicos.',
+      ),
+    ],
+  },
+
+  w5_first_updraft: {
+    id: 'w5_first_updraft',
+    title: '¡Nube Dorada Impulsora!',
+    lines: [
+      line(
+        'Waka',
+        'Waka la Guacamaya',
+        '¡Suavecito como algodón! Estas nubes doradas nos elevan directito hasta el mirador más alto del cielo.',
+      ),
+    ],
+  },
+
+  npc_elias: {
+    id: 'npc_elias',
+    title: 'Reto Bíblico del Profeta Elías',
+    subtitle: 'El Silbo Apacible de Dios en las Alturas',
+    bibleVerse:
+      '1 Reyes 19:12 · "Y tras el fuego un silbo apacible y delicado."',
+    lines: [
+      line(
+        'Elias',
+        'Profeta Elías',
+        '¡Paz y alegría, valientes Holy y Waka! Aquí en las alturas del cielo recordamos que Dios no solo es poderoso como el viento, sino que nos habla con una voz dulce y apacible en nuestro corazón.',
+      ),
+      line(
+        'Holy',
+        'Holy la Aventurera',
+        '¡Qué hermoso, Profeta Elías! Cuando oramos en silencio podemos sentir el amor y la paz de Dios.',
+      ),
+    ],
+    quiz: {
+      npcSpeaker: 'Elias',
+      question:
+        'Cuando el profeta Elías esperaba escuchar a Dios en la montaña, ¿cómo le habló Dios con ternura?',
+      options: [
+        'Con un silbo apacible y delicado, una voz suave de paz',
+        'Con el ruido de mil tambores gigantes',
+        'Escribiendo mensajes en una piedra con tiza',
+      ],
+      correctIndex: 0,
+      wakaHint:
+        'Pista celestial: no fue en el terremoto ni en el fuego, sino en una brisa suavecita y tranquila.',
+      wrongReply:
+        '¡Uy, mil tambores nos taparían los oídos! Busca la manera suave y llena de paz en que Dios le habló a Elías.',
+      rewardMessage:
+        '¡Excelente! Dios nos habla con un silbo apacible que llena nuestro corazón de paz y valentía.',
+    },
+  },
+
+  npc_rut: {
+    id: 'npc_rut',
+    title: 'Reto Bíblico de Rut la Fiel',
+    subtitle: 'El Jardín donde el León y el Cordero Juegan en Paz',
+    bibleVerse:
+      'Isaías 11:6 · "Morará el lobo con el cordero, y el león y el becerro andarán juntos."',
+    lines: [
+      line(
+        'Rut',
+        'Rut la Fiel',
+        '¡Bienvenidas a la plaza de la paz, Holy y Waka! Mira cómo los leones dorados, los corderitos y los venados conviven felices. Cruza las piedras de nube hacia el oeste para visitar el Árbol de la Vida y abrir su cofre.',
+      ),
+      line(
+        'Waka',
+        'Waka la Guacamaya',
+        '¡Esos leones parecen gatitos gigantes muy cariñosos! ¡Vamos hacia el brillante Árbol de la Vida, Holy!',
+      ),
+    ],
+    quiz: {
+      npcSpeaker: 'Rut',
+      question:
+        '¿Por qué recordamos con tanto cariño a Rut en la Biblia?',
+      options: [
+        'Por su lealtad, bondad y gran amor hacia su familia y hacia Dios',
+        'Porque construyó un castillo de nubes de chocolate',
+        'Porque ganó una carrera de águilas',
+      ],
+      correctIndex: 0,
+      wakaHint:
+        'Pista de amistad: Rut le prometió a su suegra Noemí acompañarla siempre con amor y fidelidad.',
+      wrongReply:
+        '¡Jajaja, nubes de chocolate se derretirían al sol! Piensa en el amor fiel que Rut mostró a su familia.',
+      rewardMessage:
+        '¡Precioso! Rut nos enseña a ser fieles, bondadosos y cuidar con amor a nuestra familia y amigos.',
+    },
+  },
+
+  npc_salomon: {
+    id: 'npc_salomon',
+    title: 'Reto Bíblico del Rey Salomón',
+    subtitle: 'El Tesoro de la Sabiduría Verdadera',
+    bibleVerse:
+      'Proverbios 3:5 · "Fíate de Jehová de todo tu corazón."',
+    lines: [
+      line(
+        'Salomon',
+        'Rey Salomón',
+        '¡Bienvenidas al mirador de las nubes, jóvenes aventureras! Cuando Dios me preguntó qué regalo deseaba más que nada, yo no pedí riquezas, sino sabiduría para amar y guiar bien a las personas. Usa las nubes impulsoras para subir al mirador del Escudo de la Fe.',
+      ),
+      line(
+        'Waka',
+        'Waka la Guacamaya',
+        '¡Qué decisión tan inteligente, Rey Salomón! ¡A rebotar en las nubes doradas hasta el mirador, Holy!',
+      ),
+    ],
+    quiz: {
+      npcSpeaker: 'Salomon',
+      question:
+        '¿Qué regalo tan especial pidió el joven rey Salomón a Dios en oración?',
+      options: [
+        'Un corazón sabio y entendido para ayudar y juzgar con justicia',
+        'Una montaña de helado de fresa',
+        'Un barco pirata hecho de diamantes',
+      ],
+      correctIndex: 0,
+      wakaHint:
+        'Pista sabia: Salomón pidió algo que vale más que el oro y las piedras preciosas.',
+      wrongReply:
+        '¡Jajaja, eso sería divertido pero se acabaría pronto! Elige el regalo valioso que agradó mucho a Dios.',
+      rewardMessage:
+        '¡Muy sabio! Pedir sabiduría y un buen corazón alegra muchísimo a Dios.',
+    },
+  },
+
+  npc_gabriel: {
+    id: 'npc_gabriel',
+    title: 'Reto Bíblico del Mensajero Gabriel',
+    subtitle: 'Las Puertas de Perla y la Corona de Vida',
+    bibleVerse:
+      'Apocalipsis 2:10 y Mateo 13:46 · "Sé fiel... y yo te daré la corona de la vida."',
+    lines: [
+      line(
+        'Gabriel',
+        'Mensajero Gabriel',
+        '¡Alegría y paz para ustedes, Holy y Waka! Han viajado con fe por cinco mundos maravillosos. Vuelen por los aros luminosos sobre el jardín para descubrir el último cofre con la Corona de Vida y la Perla Preciosa.',
+      ),
+      line(
+        'Holy',
+        'Holy la Aventurera',
+        '¡Gracias, Gabriel! ¡Demos nuestro último vuelo juntos entre las nubes doradas, Waka!',
+      ),
+    ],
+    quiz: {
+      npcSpeaker: 'Gabriel',
+      question:
+        'En la parábola de Jesús sobre la Perla de Gran Precio, ¿qué representa ese tesoro tan valioso?',
+      options: [
+        'El Reino de los Cielos y conocer el amor de Jesús, que vale más que todo',
+        'Una pelota brillante para jugar en la playa',
+        'Un reloj de arena antiguo',
+      ],
+      correctIndex: 0,
+      wakaHint:
+        'Pista brillante: es el tesoro más grande que podemos guardar en el corazón junto a Jesús.',
+      wrongReply:
+        '¡Casi! Piensa en el regalo más valioso de todo el universo que Jesús nos invita a descubrir.',
+      rewardMessage:
+        '¡Gloria a Dios! El Reino de los Cielos y la amistad con Jesús son la Perla más preciosa de todas.',
+    },
+  },
+
+  w5_gem_marina: {
+    id: 'w5_gem_marina',
+    title: 'Tesoro Bíblico: El Fruto del Árbol de la Vida',
+    subtitle: 'Promesa de Vida y Sanidad · Apocalipsis 22',
+    bibleVerse:
+      'Apocalipsis 22:2 · "Estaba el árbol de la vida... y las hojas del árbol eran para la sanidad de las naciones."',
+    lines: [
+      line(
+        'Waka',
+        'Waka la Guacamaya',
+        '¡Llegamos al luminoso Árbol de la Vida y abrimos el cofre! ¡Mira qué fruto dorado tan resplandeciente!',
+      ),
+      line(
+        'Holy',
+        'Holy la Aventurera',
+        'En el último libro de la Biblia, el Árbol de la Vida crece junto al río cristalino y sus hojas traen sanidad y alegría eterna. Nos recuerda la promesa de un futuro lleno de paz junto a Dios.',
+      ),
+    ],
+  },
+
+  w5_gem_esmeralda: {
+    id: 'w5_gem_esmeralda',
+    title: 'Tesoro Bíblico: El Escudo de la Fe y Armadura de Luz',
+    subtitle: 'Fuerza Espiritual · Efesios 6',
+    bibleVerse:
+      'Efesios 6:16 · "Sobre todo, tomad el escudo de la fe."',
+    lines: [
+      line(
+        'Holy',
+        'Holy la Aventurera',
+        '¡Rebotamos por las nubes hasta el mirador y abrimos el cofre! ¡Es el reluciente Escudo de la Fe!',
+      ),
+      line(
+        'Waka',
+        'Waka la Guacamaya',
+        'En la Biblia, la Armadura de Dios no es para pelear con personas, sino para proteger nuestro corazón con verdad, justicia, paz y fe cada día.',
+      ),
+    ],
+  },
+
+  w5_gem_celestial: {
+    id: 'w5_gem_celestial',
+    title: 'Tesoro Bíblico: La Corona de Vida y la Perla Preciosa',
+    subtitle: 'El Tesoro Más Valioso · El Reino de los Cielos',
+    bibleVerse:
+      'Apocalipsis 2:10 y Mateo 13:46 · "Habiendo hallado una perla preciosa... la compró."',
+    lines: [
+      line(
+        'Waka',
+        'Waka la Guacamaya',
+        '¡Volamos por todos los aros celestiales y abrimos el cofre número quince! ¡Son la Corona de Vida y la Perla Preciosa!',
+      ),
+      line(
+        'Holy',
+        'Holy la Aventurera',
+        'Jesús enseñó que el Reino de los Cielos es como una perla tan hermosa que vale más que todos los tesoros del mundo. Amar a Dios y caminar con Jesús es nuestra mayor alegría.',
+      ),
+    ],
   },
 
   // --- Consejos Graciosos de Waka Específicos por Mundo ---
   w1_waka_tip_1: {
-  id: 'w1_waka_tip_1',
-  title: 'Radar Plumífero de Waka · Isla',
-  bibleVerse: 'Filipenses 4:13 · "Todo lo puedo en Cristo que me fortalece."',
-  lines: [
-  line(
-  'Waka',
-  'Waka la Guacamaya',
-  '¡Reporte de radar plumífero! En la isla busca los pilares de la bahía pirata, salta por los hongos de la cascada y vuela por los aros del cielo. ¡Todo lo podemos en Cristo que nos fortalece!',
-  ),
-  ],
+    id: 'w1_waka_tip_1',
+    title: 'Radar Plumífero de Waka · Isla',
+    bibleVerse: 'Filipenses 4:13 · "Todo lo puedo en Cristo que me fortalece."',
+    lines: [
+      line(
+        'Waka',
+        'Waka la Guacamaya',
+        '¡Reporte de radar plumífero! En la isla busca los pilares de la bahía pirata, salta por los hongos de la cascada y vuela por los aros del cielo. ¡Todo lo podemos en Cristo que nos fortalece!',
+      ),
+    ],
   },
 
   w1_waka_tip_2: {
-  id: 'w1_waka_tip_2',
-  title: 'Chiste Tropical de Waka',
-  bibleVerse: 'Proverbios 17:22 · "El corazón alegre constituye buen remedio."',
-  lines: [
-  line(
-  'Waka',
-  'Waka la Guacamaya',
-  '¿Sabes cuál es el deporte favorito de los cangrejos de esta isla? ¡Caminar de ladito mientras buscan tesoros! Habla con el Capitán Coral, Mateo e Ixchel para hacer sus retos bíblicos.',
-  ),
-  ],
+    id: 'w1_waka_tip_2',
+    title: 'Chiste Tropical de Waka',
+    bibleVerse: 'Proverbios 17:22 · "El corazón alegre constituye buen remedio."',
+    lines: [
+      line(
+        'Waka',
+        'Waka la Guacamaya',
+        '¿Sabes cuál es el deporte favorito de los cangrejos de esta isla? ¡Caminar de ladito mientras buscan tesoros! Habla con el Capitán Coral, Mateo, Ana e Ixchel para hacer sus retos bíblicos.',
+      ),
+    ],
   },
 
   w2_waka_tip_1: {
-  id: 'w2_waka_tip_1',
-  title: 'Radar de Cristales de Waka · Caverna',
-  bibleVerse: 'Salmos 27:1 · "Jehová es mi luz y mi salvación; ¿de quién temeré?"',
-  lines: [
-  line(
-  'Waka',
-  'Waka la Guacamaya',
-  '¡Eco, eco, eco! En la caverna subterránea salta sobre las columnas moradas del lago luminoso, usa los géiseres de cristal del este y vuela por los aros de linternas bajo el techo.',
-  ),
-  ],
+    id: 'w2_waka_tip_1',
+    title: 'Radar de Cristales de Waka · Caverna',
+    bibleVerse: 'Salmos 27:1 · "Jehová es mi luz y mi salvación; ¿de quién temeré?"',
+    lines: [
+      line(
+        'Waka',
+        'Waka la Guacamaya',
+        '¡Eco, eco, eco! En la caverna subterránea salta sobre las columnas moradas del lago luminoso, usa los géiseres de cristal del este y vuela por los aros de linternas bajo el techo.',
+      ),
+    ],
   },
 
   w2_waka_tip_2: {
-  id: 'w2_waka_tip_2',
-  title: 'Chiste Subterráneo de Waka',
-  bibleVerse: 'Juan 1:5 · "La luz en las tinieblas resplandece."',
-  lines: [
-  line(
-  'Waka',
-  'Waka la Guacamaya',
-  '¡Me encanta esta cueva porque mis plumas rojas brillan como una linterna con alas! No olvides saludar al Minero Noé, a la Arqueóloga Ester y al Anciano Samuel.',
-  ),
-  ],
+    id: 'w2_waka_tip_2',
+    title: 'Chiste Subterráneo de Waka',
+    bibleVerse: 'Juan 1:5 · "La luz en las tinieblas resplandece."',
+    lines: [
+      line(
+        'Waka',
+        'Waka la Guacamaya',
+        '¡Me encanta esta cueva porque mis plumas rojas brillan como una linterna con alas! No olvides saludar a Lucas, al Minero Noé, a Ester y al Anciano Samuel.',
+      ),
+    ],
   },
 
   w3_waka_tip_1: {
-  id: 'w3_waka_tip_1',
-  title: 'Radar del Desierto de Waka',
-  bibleVerse: 'Isaías 40:31 · "Levantarán alas como las águilas."',
-  lines: [
-  line(
-  'Waka',
-  'Waka la Guacamaya',
-  '¡Alerta de arena en las plumas! En el desierto sube la pirámide dorada al oeste, aprovecha los remolinos junto al oasis de las ovejas y vuela sobre el gran arco de piedra roja.',
-  ),
-  ],
+    id: 'w3_waka_tip_1',
+    title: 'Radar del Desierto de Waka',
+    bibleVerse: 'Isaías 40:31 · "Levantarán alas como las águilas."',
+    lines: [
+      line(
+        'Waka',
+        'Waka la Guacamaya',
+        '¡Alerta de arena en las plumas! En el desierto sube la pirámide dorada al oeste, aprovecha los remolinos junto al oasis de las ovejas y vuela sobre el gran arco de piedra roja.',
+      ),
+    ],
   },
 
   w3_waka_tip_2: {
-  id: 'w3_waka_tip_2',
-  title: 'Chiste del Oasis de Waka',
-  bibleVerse: 'Salmos 23:1 · "Jehová es mi pastor; nada me faltará."',
-  lines: [
-  line(
-  'Waka',
-  'Waka la Guacamaya',
-  'Le pregunté a un camello si tenía sed y me dijo que prefería beber Agua Viva junto al oasis. ¡Habla con Miriam, David y Caleb para completar sus retos bíblicos!',
-  ),
-  ],
+    id: 'w3_waka_tip_2',
+    title: 'Chiste del Oasis de Waka',
+    bibleVerse: 'Salmos 23:1 · "Jehová es mi pastor; nada me faltará."',
+    lines: [
+      line(
+        'Waka',
+        'Waka la Guacamaya',
+        'Le pregunté a un camello si tenía sed y me dijo que prefería beber Agua Viva junto al oasis. ¡Habla con Miriam, Josué, David y Caleb para completar sus retos bíblicos!',
+      ),
+    ],
   },
-  };
+
+  w4_waka_tip_1: {
+    id: 'w4_waka_tip_1',
+    title: 'Radar Marinero de Waka · Arca de Noé',
+    bibleVerse: 'Génesis 9:13 · "Mi arco he puesto en las nubes."',
+    lines: [
+      line(
+        'Waka',
+        'Waka la Guacamaya',
+        '¡Tierra y animales a la vista! Sube por la rampa del Arca de Noé, cruza las balsas del oeste hacia el faro, rebota en los chorros de la laguna y vuela bajo el arcoíris gigante.',
+      ),
+    ],
+  },
+
+  w4_waka_tip_2: {
+    id: 'w4_waka_tip_2',
+    title: 'Chiste Náutico de Waka',
+    bibleVerse: 'Salmos 104:25 · "He allí el grande y anchuroso mar."',
+    lines: [
+      line(
+        'Waka',
+        'Waka la Guacamaya',
+        '¿Por qué las jirafas del Arca son las mejores vigías? ¡Porque ven el arcoíris antes que nadie! Saluda a Pedro, Noé, Jonás y Rebeca para completar sus retos.',
+      ),
+    ],
+  },
+
+  w5_waka_tip_1: {
+    id: 'w5_waka_tip_1',
+    title: 'Radar Celestial de Waka · Nubes',
+    bibleVerse: 'Apocalipsis 22:1 · "Un río limpio de agua de vida."',
+    lines: [
+      line(
+        'Waka',
+        'Waka la Guacamaya',
+        '¡Plumas en las nubes! Cruza el puente de mármol, salta a la isla del Árbol de la Vida al oeste, sube por las nubes impulsoras del este y vuela por los aros dorados hacia las Puertas de Perla.',
+      ),
+    ],
+  },
+
+  w5_waka_tip_2: {
+    id: 'w5_waka_tip_2',
+    title: 'Chiste Celestial de Waka',
+    bibleVerse: 'Salmos 16:11 · "En tu presencia hay plenitud de gozo."',
+    lines: [
+      line(
+        'Waka',
+        'Waka la Guacamaya',
+        '¡Aquí arriba hasta los leones dorados sonríen y juegan con las ovejitas! Habla con Elías, Rut, Salomón y Gabriel para disfrutar los últimos retos bíblicos.',
+      ),
+    ],
+  },
+};

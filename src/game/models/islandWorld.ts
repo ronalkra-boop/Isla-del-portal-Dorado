@@ -28,60 +28,63 @@ createPortalMaterial,
 createWaterfallMaterial,
 } from '../shaders';
 import {
-createGrassTerrainTextures,
-createLeafFrondTextures,
-createPalmBarkTextures,
-createSparkleTexture,
-createTempleStoneTextures,
-createWoodPlankTextures,
+  createGrassTerrainTextures,
+  createLeafFrondTextures,
+  createPalmBarkTextures,
+  createSparkleTexture,
+  createTempleStoneTextures,
+  createWoodPlankTextures,
 } from '../textures';
+import {
+  animateAnimalRig,
+  createCrabMesh,
+  createDolphinMesh,
+  createDoveMesh,
+  createLambMesh,
+  createSeaTurtleMesh,
+  type AnimalRig,
+} from './animals';
+import { createFriendlyNpcMesh, type NpcVisual } from './characters';
+
+export { createFriendlyNpcMesh, type NpcVisual };
 
 export interface StarVisual {
-id: number;
-group: THREE.Group;
-starMesh: THREE.Mesh;
-ringMesh: THREE.Mesh;
-beamMesh: THREE.Mesh;
-baseY: number;
-collected: boolean;
+  id: number;
+  group: THREE.Group;
+  starMesh: THREE.Mesh;
+  ringMesh: THREE.Mesh;
+  beamMesh: THREE.Mesh;
+  baseY: number;
+  collected: boolean;
 }
 
 export interface BiblicalChestVisual {
-id: SunGemId;
-def: SunGemDef;
-group: THREE.Group;
-lidPivot: THREE.Group;
-artifactGroup: THREE.Group;
-ringMesh: THREE.Mesh;
-beamMesh: THREE.Mesh;
-baseY: number;
-collected: boolean;
-openProgress: number;
+  id: SunGemId;
+  def: SunGemDef;
+  group: THREE.Group;
+  lidPivot: THREE.Group;
+  artifactGroup: THREE.Group;
+  ringMesh: THREE.Mesh;
+  beamMesh: THREE.Mesh;
+  baseY: number;
+  collected: boolean;
+  openProgress: number;
 }
 
 export interface MushroomVisual {
-id: number;
-group: THREE.Group;
-capGroup: THREE.Group;
-baseY: number;
-bounceAnim: number;
+  id: number;
+  group: THREE.Group;
+  capGroup: THREE.Group;
+  baseY: number;
+  bounceAnim: number;
 }
 
 export interface WindRingVisual {
-id: number;
-group: THREE.Group;
-outerRing: THREE.Mesh;
-innerRing: THREE.Mesh;
-passed: boolean;
-}
-
-export interface NpcVisual {
-id: NpcDef['id'];
-def: NpcDef;
-group: THREE.Group;
-rightArmPivot: THREE.Group;
-markerMesh: THREE.Mesh;
-baseY: number;
+  id: number;
+  group: THREE.Group;
+  outerRing: THREE.Mesh;
+  innerRing: THREE.Mesh;
+  passed: boolean;
 }
 
 export interface SparkleParticlePool {
@@ -503,21 +506,152 @@ const str = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.36, 6), flam
 str.position.set(0.22 + s * 0.07, 0.45, 0);
 g.add(str);
 }
-} else {
-// 'water_crown': Living Water Amphora topped with Golden Crown of Life
-const jar = new THREE.Mesh(new THREE.SphereGeometry(0.24, 14, 12), crystalMat);
-jar.scale.set(1, 1.2, 1);
-jar.position.y = 0.34;
-g.add(jar);
-const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.22, 0.2, 12), goldMat);
-crown.position.y = 0.72;
-g.add(crown);
-const pearl = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 10), flameMat);
-pearl.position.y = 0.9;
-g.add(pearl);
-}
+  } else if (artifactType === 'olive_dove') {
+    // Golden-White Dove carrying a bright green olive branch
+    const doveMat = new THREE.MeshPhysicalMaterial({
+      color: 0xffffff,
+      emissive: 0xd8f3ff,
+      emissiveIntensity: 0.3,
+      roughness: 0.25,
+      clearcoat: 0.7,
+    });
+    const leafMat = new THREE.MeshStandardMaterial({
+      color: 0x3ec95d,
+      emissive: 0x166e2c,
+      emissiveIntensity: 0.35,
+      roughness: 0.4,
+    });
+    const body = new THREE.Mesh(new THREE.SphereGeometry(0.24, 14, 12), doveMat);
+    body.scale.set(0.9, 0.85, 1.35);
+    body.position.y = 0.46;
+    g.add(body);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 10), doveMat);
+    head.position.set(0, 0.64, 0.24);
+    g.add(head);
+    const beak = new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.12, 8), goldMat);
+    beak.rotation.x = Math.PI / 2;
+    beak.position.set(0, 0.63, 0.38);
+    g.add(beak);
+    for (const s of [-1, 1]) {
+      const wing = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.04, 0.22), doveMat);
+      wing.position.set(s * 0.32, 0.56, -0.02);
+      wing.rotation.z = s * 0.36;
+      g.add(wing);
+    }
+    const branch = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.34, 6), leafMat);
+    branch.rotation.z = Math.PI / 2.2;
+    branch.position.set(0.08, 0.59, 0.44);
+    g.add(branch);
+    for (const lx of [-0.04, 0.06, 0.15]) {
+      const lf = new THREE.Mesh(new THREE.SphereGeometry(0.045, 7, 6), leafMat);
+      lf.scale.set(1.5, 0.5, 0.8);
+      lf.position.set(lx, 0.6 + lx * 0.2, 0.45);
+      g.add(lf);
+    }
+  } else if (artifactType === 'galilee_net') {
+    // Golden Fisherman's Basket with Bread Loaves & Shimmering Fish
+    const basket = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.22, 0.32, 14), goldMat);
+    basket.position.y = 0.28;
+    g.add(basket);
+    for (const [bx, bz] of [[-0.1, 0.06], [0.11, 0.06], [0, -0.09]] as Array<[number, number]>) {
+      const loaf = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), clayMat);
+      loaf.scale.set(1.25, 0.72, 0.95);
+      loaf.position.set(bx, 0.48, bz);
+      g.add(loaf);
+    }
+    for (const sx of [-0.14, 0.14]) {
+      const fish = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8), crystalMat);
+      fish.scale.set(0.65, 0.85, 1.8);
+      fish.position.set(sx, 0.68, 0);
+      fish.rotation.z = sx * -1.4;
+      g.add(fish);
+    }
+  } else if (artifactType === 'rainbow_seal') {
+    // 7-Band Luminous Rainbow Arch over a Golden Covenant Seal
+    const seal = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.1, 18), goldMat);
+    seal.position.y = 0.22;
+    g.add(seal);
+    const rainbowHexes = [0xff4d4d, 0xff9f38, 0xffe44d, 0x45de6b, 0x3bc9ff, 0x5c7aff, 0xb66bff];
+    rainbowHexes.forEach((hex, idx) => {
+      const band = new THREE.Mesh(
+        new THREE.TorusGeometry(0.24 + idx * 0.048, 0.025, 8, 22, Math.PI),
+        new THREE.MeshBasicMaterial({ color: hex }),
+      );
+      band.position.y = 0.28;
+      g.add(band);
+    });
+  } else if (artifactType === 'tree_of_life') {
+    // Sculpted Golden Tree of Life with Emerald Canopy & Luminous Fruits
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.13, 0.45, 10), goldMat);
+    trunk.position.y = 0.32;
+    g.add(trunk);
+    const canopyMat = new THREE.MeshPhysicalMaterial({
+      color: 0x3ee88b,
+      emissive: 0x158a4b,
+      emissiveIntensity: 0.42,
+      roughness: 0.25,
+      clearcoat: 0.6,
+    });
+    const canopy = new THREE.Mesh(new THREE.SphereGeometry(0.32, 14, 12), canopyMat);
+    canopy.scale.set(1.15, 0.9, 1.15);
+    canopy.position.y = 0.68;
+    g.add(canopy);
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2;
+      const fruit = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 8), flameMat);
+      fruit.position.set(Math.cos(a) * 0.28, 0.66 + (i % 2) * 0.14, Math.sin(a) * 0.28);
+      g.add(fruit);
+    }
+  } else if (artifactType === 'faith_shield') {
+    // Heraldic Shield of Faith with Radiant Golden Cross
+    const shield = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.18, 0.56, 6), crystalMat);
+    shield.scale.set(1.0, 1.0, 0.34);
+    shield.position.y = 0.48;
+    g.add(shield);
+    const vCross = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.44, 0.16), goldMat);
+    vCross.position.y = 0.49;
+    g.add(vCross);
+    const hCross = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.085, 0.16), goldMat);
+    hCross.position.y = 0.55;
+    g.add(hCross);
+  } else if (artifactType === 'life_crown') {
+    // Imperial Golden Crown of Life cradling the Pearl of Great Price
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.28, 0.22, 16), goldMat);
+    band.position.y = 0.34;
+    g.add(band);
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2;
+      const spike = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.22, 6), goldMat);
+      spike.position.set(Math.cos(a) * 0.3, 0.52, Math.sin(a) * 0.3);
+      g.add(spike);
+    }
+    const pearl = new THREE.Mesh(
+      new THREE.SphereGeometry(0.2, 16, 14),
+      new THREE.MeshPhysicalMaterial({
+        color: 0xffffff,
+        emissive: 0xffeeb5,
+        emissiveIntensity: 0.45,
+        roughness: 0.08,
+        clearcoat: 1.0,
+      }),
+    );
+    pearl.position.y = 0.62;
+    g.add(pearl);
+  } else {
+    // 'water_crown': Living Water Amphora topped with Golden Crown of Life
+    const jar = new THREE.Mesh(new THREE.SphereGeometry(0.24, 14, 12), crystalMat);
+    jar.scale.set(1, 1.2, 1);
+    jar.position.y = 0.34;
+    g.add(jar);
+    const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.22, 0.2, 12), goldMat);
+    crown.position.y = 0.72;
+    g.add(crown);
+    const pearl = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 10), flameMat);
+    pearl.position.y = 0.9;
+    g.add(pearl);
+  }
 
-return g;
+  return g;
 }
 
 export function createBiblicalTreasureChest(
@@ -614,204 +748,65 @@ openProgress: 0,
 };
 }
 
-export function createFriendlyNpcMesh(def: NpcDef): NpcVisual {
-const group = new THREE.Group();
-group.position.set(def.x, def.y, def.z);
-group.rotation.y = def.yaw;
-
-const skinMat = applyNintendoRimLight(
-new THREE.MeshStandardMaterial({ color: 0xe8b48a, roughness: 0.62 }),
-{ colorHex: 0xffe4b8, power: 2.8, strength: 0.25 },
-);
-const robePalette: Record<NpcDef['id'], { robe: number; trim: number }> = {
-captain: { robe: 0xb8292f, trim: 0xffcf40 },
-mateo: { robe: 0x2a7b4c, trim: 0xd98a36 },
-ixchel: { robe: 0xf2e3b6, trim: 0x38b6c4 },
-noe: { robe: 0x3f5e8a, trim: 0xffb300 },
-ester: { robe: 0x874da8, trim: 0xffd56b },
-samuel: { robe: 0xf0e4cf, trim: 0x62d9f7 },
-miriam: { robe: 0x1e8f8a, trim: 0xffcf52 },
-david: { robe: 0xd97a2b, trim: 0xf5ecd5 },
-caleb: { robe: 0x8a4826, trim: 0xffcf40 },
-};
-const pal = robePalette[def.id];
-const tunicMat = applyNintendoRimLight(
-new THREE.MeshStandardMaterial({ color: pal.robe, roughness: 0.74 }),
-{ colorHex: 0xfff0c8, power: 2.6, strength: 0.28 },
-);
-const trimMat = applyNintendoRimLight(
-new THREE.MeshStandardMaterial({ color: pal.trim, roughness: 0.42 }),
-{ colorHex: 0xffffff, power: 2.6, strength: 0.22 },
-);
-const bootMat = new THREE.MeshStandardMaterial({ color: 0x3b2314, roughness: 0.7 });
-const hairWhiteMat = new THREE.MeshStandardMaterial({ color: 0xf2f0eb, roughness: 0.8 });
-const npcEyeMat = new THREE.MeshPhysicalMaterial({
-color: 0x1a1410,
-roughness: 0.1,
-clearcoat: 0.9,
-});
-
-for (const s of [-0.12, 0.12]) {
-const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.065, 0.55, 10), bootMat);
-leg.position.set(s, 0.275, 0);
-leg.castShadow = true;
-group.add(leg);
-}
-
-const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.28, 0.72, 14), tunicMat);
-torso.position.y = 0.82;
-torso.castShadow = true;
-group.add(torso);
-
-const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.23, 0.23, 0.09, 14), trimMat);
-belt.position.y = 0.72;
-group.add(belt);
-
-const head = new THREE.Mesh(new THREE.SphereGeometry(0.2, 16, 14), skinMat);
-head.position.y = 1.38;
-head.castShadow = true;
-group.add(head);
-
-for (const s of [-0.065, 0.065]) {
-const eye = new THREE.Mesh(new THREE.SphereGeometry(0.025, 8, 8), npcEyeMat);
-eye.position.set(s, 1.4, 0.182);
-group.add(eye);
-}
-
-if (def.id === 'captain') {
-const hat = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.36, 0.12, 3), bootMat);
-hat.position.y = 1.56;
-group.add(hat);
-} else if (def.id === 'mateo') {
-const hat = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.32, 0.08, 16), trimMat);
-hat.position.y = 1.54;
-group.add(hat);
-} else if (def.id === 'noe') {
-// Miner helmet + glowing headlamp
-const helmet = new THREE.Mesh(
-new THREE.SphereGeometry(0.23, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.55),
-trimMat,
-);
-helmet.position.y = 1.44;
-group.add(helmet);
-const lamp = new THREE.Mesh(
-new THREE.CylinderGeometry(0.06, 0.06, 0.08, 10),
-new THREE.MeshBasicMaterial({ color: 0xfff8b5 }),
-);
-lamp.rotation.x = Math.PI / 2;
-lamp.position.set(0, 1.53, 0.22);
-group.add(lamp);
-} else if (def.id === 'samuel' || def.id === 'caleb') {
-// Wise elder beard + shepherd/elder staff
-const beard = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.26, 10), hairWhiteMat);
-beard.rotation.x = Math.PI;
-beard.position.set(0, 1.21, 0.14);
-group.add(beard);
-const staff = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 1.65, 8), bootMat);
-staff.position.set(-0.34, 0.84, 0.15);
-group.add(staff);
-} else if (def.id === 'miriam' || def.id === 'ixchel' || def.id === 'ester') {
-const circlet = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.032, 8, 18), trimMat);
-circlet.rotation.x = Math.PI / 2;
-circlet.position.y = 1.5;
-group.add(circlet);
-} else if (def.id === 'david') {
-// Shepherd headband + wooden shepherd crook
-const band = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.028, 8, 18), trimMat);
-band.rotation.x = Math.PI / 2;
-band.position.y = 1.49;
-group.add(band);
-const staff = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.55, 8), bootMat);
-staff.position.set(-0.32, 0.8, 0.12);
-group.add(staff);
-}
-
-const leftArm = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.32, 6, 8), tunicMat);
-leftArm.position.set(-0.26, 0.92, 0);
-leftArm.rotation.z = 0.22;
-group.add(leftArm);
-
-const rightArmPivot = new THREE.Group();
-rightArmPivot.position.set(0.24, 1.08, 0);
-const rightArm = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.32, 6, 8), tunicMat);
-rightArm.position.set(0.06, 0.14, 0);
-rightArmPivot.add(rightArm);
-group.add(rightArmPivot);
-
-const markerMesh = new THREE.Mesh(
-new THREE.OctahedronGeometry(0.22, 0),
-new THREE.MeshStandardMaterial({
-color: 0xffe066,
-emissive: 0xff9d00,
-emissiveIntensity: 0.75,
-roughness: 0.2,
-}),
-);
-markerMesh.position.y = 2.08;
-group.add(markerMesh);
-
-return {
-id: def.id,
-def,
-group,
-rightArmPivot,
-markerMesh,
-baseY: def.y,
-};
-}
-
 export function animateSharedWorldEntities(
-t: number,
-dt: number,
-starVisuals: StarVisual[],
-chestVisuals: BiblicalChestVisual[],
-windRingVisuals: WindRingVisual[],
-npcVisuals: NpcVisual[],
-portalMaterial: THREE.ShaderMaterial,
-portalCore: THREE.Mesh,
-portalLight: THREE.PointLight,
-portalAwakened: boolean,
+  t: number,
+  dt: number,
+  starVisuals: StarVisual[],
+  chestVisuals: BiblicalChestVisual[],
+  windRingVisuals: WindRingVisual[],
+  npcVisuals: NpcVisual[],
+  portalMaterial: THREE.ShaderMaterial,
+  portalCore: THREE.Mesh,
+  portalLight: THREE.PointLight,
+  portalAwakened: boolean,
 ): void {
-portalMaterial.uniforms.uTime.value = t;
-portalMaterial.uniforms.uAwakened.value = portalAwakened ? 1.0 : 0.35;
-(portalCore.material as THREE.MeshBasicMaterial).opacity = portalAwakened
-? 0.82
-: 0.25;
-portalLight.intensity =
-(portalAwakened ? 8.4 : 3.2) + Math.sin(t * 4.2) * 1.4;
+  portalMaterial.uniforms.uTime.value = t;
+  portalMaterial.uniforms.uAwakened.value = portalAwakened ? 1.0 : 0.35;
+  (portalCore.material as THREE.MeshBasicMaterial).opacity = portalAwakened
+    ? 0.82
+    : 0.25;
+  portalLight.intensity =
+    (portalAwakened ? 8.4 : 3.2) + Math.sin(t * 4.2) * 1.4;
 
-for (const sv of starVisuals) {
-if (sv.collected) continue;
-sv.starMesh.rotation.y = t * 1.9 + sv.id;
-sv.ringMesh.rotation.z = t * 1.4;
-sv.group.position.y = sv.baseY + Math.sin(t * 2.5 + sv.id) * 0.18;
-}
+  for (const sv of starVisuals) {
+    if (sv.collected) continue;
+    sv.starMesh.rotation.y = t * 1.9 + sv.id;
+    sv.ringMesh.rotation.z = t * 1.4;
+    sv.group.position.y = sv.baseY + Math.sin(t * 2.5 + sv.id) * 0.18;
+  }
 
-for (const cv of chestVisuals) {
-cv.artifactGroup.rotation.y = t * 1.6;
-cv.ringMesh.rotation.z = t * 1.2;
-if (cv.collected) {
-cv.openProgress = Math.min(1, cv.openProgress + dt * 2.8);
-cv.lidPivot.rotation.x = -0.35 - cv.openProgress * 1.05;
-cv.artifactGroup.position.y =
-0.88 + cv.openProgress * 0.95 + Math.sin(t * 3.0) * 0.12;
-cv.artifactGroup.scale.setScalar(1.25 + cv.openProgress * 0.35);
-} else {
-cv.artifactGroup.position.y = 0.88 + Math.sin(t * 2.4) * 0.1;
-}
-}
+  for (const cv of chestVisuals) {
+    cv.artifactGroup.rotation.y = t * 1.6;
+    cv.ringMesh.rotation.z = t * 1.2;
+    if (cv.collected) {
+      cv.openProgress = Math.min(1, cv.openProgress + dt * 2.8);
+      cv.lidPivot.rotation.x = -0.35 - cv.openProgress * 1.05;
+      cv.artifactGroup.position.y =
+        0.88 + cv.openProgress * 0.95 + Math.sin(t * 3.0) * 0.12;
+      cv.artifactGroup.scale.setScalar(1.25 + cv.openProgress * 0.35);
+    } else {
+      cv.artifactGroup.position.y = 0.88 + Math.sin(t * 2.4) * 0.1;
+    }
+  }
 
-for (const wr of windRingVisuals) {
-wr.outerRing.rotation.z = t * 1.5 + wr.id;
-wr.innerRing.rotation.x = Math.sin(t * 2.2 + wr.id) * 0.35;
-wr.innerRing.rotation.y = t * 2.1;
-}
+  for (const wr of windRingVisuals) {
+    wr.outerRing.rotation.z = t * 1.5 + wr.id;
+    wr.innerRing.rotation.x = Math.sin(t * 2.2 + wr.id) * 0.35;
+    wr.innerRing.rotation.y = t * 2.1;
+  }
 
-for (const nv of npcVisuals) {
-nv.rightArmPivot.rotation.z = -2.35 + Math.sin(t * 4.2 + nv.baseY) * 0.35;
-nv.markerMesh.rotation.y = t * 2.4;
-nv.markerMesh.position.y = 2.08 + Math.sin(t * 3.2) * 0.12;
-}
+  for (const nv of npcVisuals) {
+    nv.rightArmPivot.rotation.z = -2.25 + Math.sin(t * 4.2 + nv.baseY) * 0.34;
+    if (nv.leftArmPivot) {
+      nv.leftArmPivot.rotation.z = 0.18 + Math.sin(t * 2.2 + nv.baseY) * 0.06;
+    }
+    if (nv.headPivot) {
+      nv.headPivot.rotation.y = Math.sin(t * 1.4 + nv.baseY * 1.7) * 0.18;
+      nv.headPivot.rotation.x = Math.sin(t * 2.1 + nv.baseY) * 0.05;
+    }
+    nv.markerMesh.rotation.y = t * 2.4;
+    nv.markerMesh.position.y = 2.22 + Math.sin(t * 3.2) * 0.12;
+  }
 }
 
 function createCarvedGuardianHead(
@@ -857,188 +852,155 @@ return head;
 }
 
 interface IslandAnimal {
-kind: 'dolphin' | 'crab' | 'lamb' | 'bird';
-group: THREE.Group;
-leftWing?: THREE.Object3D;
-rightWing?: THREE.Object3D;
-originX: number;
-originY: number;
-originZ: number;
-phase: number;
-radius: number;
-speed: number;
-collider?: SolidCollider;
+  kind: 'dolphin' | 'crab' | 'lamb' | 'bird' | 'turtle';
+  rig: AnimalRig;
+  originX: number;
+  originY: number;
+  originZ: number;
+  phase: number;
+  radius: number;
+  speed: number;
+  collider?: SolidCollider;
 }
 
 function buildIslandAnimals(worldGroup: THREE.Group): IslandAnimal[] {
-const animals: IslandAnimal[] = [];
+  const animals: IslandAnimal[] = [];
 
-const dolphinMat = new THREE.MeshStandardMaterial({
-color: 0x4ba3d9,
-roughness: 0.32,
-metalness: 0.1,
-});
-for (const [dx, dz, phase] of [
-[-46, -24, 0],
-[-22, -38, 2.1],
-[42, 18, 4.2],
-] as Array<[number, number, number]>) {
-const dg = new THREE.Group();
-const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.26, 1.05, 8, 12), dolphinMat);
-body.rotation.x = Math.PI / 2;
-dg.add(body);
-const fin = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.42, 6), dolphinMat);
-fin.position.set(0, 0.32, -0.1);
-fin.rotation.x = -0.35;
-dg.add(fin);
-dg.position.set(dx, -0.2, dz);
-worldGroup.add(dg);
-animals.push({
-kind: 'dolphin',
-group: dg,
-originX: dx,
-originY: -0.2,
-originZ: dz,
-phase,
-radius: 4.5,
-speed: 1.5,
-});
-}
+  // 1. Sculpted Leaping Dolphins around the turquoise coast
+  for (const [dx, dz, phase] of [
+    [-46, -24, 0],
+    [-22, -38, 2.1],
+    [42, 18, 4.2],
+  ] as Array<[number, number, number]>) {
+    const rig = createDolphinMesh(1.12);
+    rig.group.position.set(dx, -0.2, dz);
+    worldGroup.add(rig.group);
+    animals.push({
+      kind: 'dolphin',
+      rig,
+      originX: dx,
+      originY: -0.2,
+      originZ: dz,
+      phase,
+      radius: 4.5,
+      speed: 1.5,
+    });
+  }
 
-const crabMat = new THREE.MeshStandardMaterial({ color: 0xe63b2e, roughness: 0.55 });
-(
-[
-[-16, -1.8],
-[-19, 3.2],
-[12, 34],
-[-8, 38],
-] as Array<[number, number]>
-).forEach(([cx, cz], idx) => {
-const cg = new THREE.Group();
-const shell = new THREE.Mesh(new THREE.SphereGeometry(0.24, 10, 8), crabMat);
-shell.scale.set(1.3, 0.55, 1.0);
-shell.position.y = 0.16;
-cg.add(shell);
-const cy = getIslandGroundHeight(cx, cz);
-cg.position.set(cx, cy, cz);
-worldGroup.add(cg);
-animals.push({
-kind: 'crab',
-group: cg,
-originX: cx,
-originY: cy,
-originZ: cz,
-phase: idx * 1.7,
-radius: 1.6,
-speed: 2.8,
-collider: {
-x: cx,
-z: cz,
-radius: 0.38,
-minY: cy - 0.25,
-maxY: cy + 0.45,
-kind: 'animal',
-},
-});
-});
+  // 2. Sculpted Tropical Crabs with stalked eyes & articulated snapping pincers
+  (
+    [
+      [-16, -1.8],
+      [-19, 3.2],
+      [9.5, 39.5],
+      [-8, 38],
+    ] as Array<[number, number]>
+  ).forEach(([cx, cz], idx) => {
+    const rig = createCrabMesh(1.15);
+    const cy = getIslandGroundHeight(cx, cz);
+    rig.group.position.set(cx, cy, cz);
+    worldGroup.add(rig.group);
+    animals.push({
+      kind: 'crab',
+      rig,
+      originX: cx,
+      originY: cy,
+      originZ: cz,
+      phase: idx * 1.7,
+      radius: 1.5,
+      speed: 2.6,
+      collider: {
+        x: cx,
+        z: cz,
+        radius: 0.44,
+        minY: cy - 0.25,
+        maxY: cy + 0.55,
+        kind: 'animal',
+      },
+    });
+  });
 
-const woolMat = new THREE.MeshStandardMaterial({ color: 0xfaf6ee, roughness: 0.9 });
-const lambFaceMat = new THREE.MeshStandardMaterial({ color: 0x3b2d26, roughness: 0.7 });
-(
-[
-[-9.5, 28.0],
-[8.5, 24.5],
-[-11.0, 11.0],
-[12.5, -14.0],
-[-8.5, -26.5],
-] as Array<[number, number]>
-).forEach(([lx, lz], idx) => {
-const lg = new THREE.Group();
-const wool = new THREE.Mesh(new THREE.SphereGeometry(0.38, 12, 10), woolMat);
-wool.scale.set(1.0, 0.9, 1.35);
-wool.position.y = 0.46;
-wool.castShadow = true;
-lg.add(wool);
-const head = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 10), lambFaceMat);
-head.position.set(0, 0.64, 0.44);
-lg.add(head);
-const crownWool = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 8), woolMat);
-crownWool.position.set(0, 0.78, 0.4);
-lg.add(crownWool);
-for (const sx of [-0.15, 0.15]) {
-for (const sz of [-0.24, 0.24]) {
-const leg = new THREE.Mesh(
-new THREE.CylinderGeometry(0.05, 0.045, 0.36, 8),
-lambFaceMat,
-);
-leg.position.set(sx, 0.18, sz);
-lg.add(leg);
-}
-}
-const ly = getIslandGroundHeight(lx, lz);
-lg.position.set(lx, ly, lz);
-worldGroup.add(lg);
-animals.push({
-kind: 'lamb',
-group: lg,
-originX: lx,
-originY: ly,
-originZ: lz,
-phase: idx * 1.3,
-radius: 1.4,
-speed: 0.85,
-collider: {
-x: lx,
-z: lz,
-radius: 0.62,
-minY: ly - 0.25,
-maxY: ly + 1.0,
-kind: 'animal',
-},
-});
-});
+  // 3. Sculpted Fluffy Lambs with layered wool puffs, floppy ears & wagging tails
+  (
+    [
+      [-6.5, 37.5],
+      [8.5, 24.5],
+      [-11.0, 11.0],
+      [12.5, -14.0],
+      [-8.5, -26.5],
+    ] as Array<[number, number]>
+  ).forEach(([lx, lz], idx) => {
+    const rig = createLambMesh(1.08);
+    const ly = getIslandGroundHeight(lx, lz);
+    rig.group.position.set(lx, ly, lz);
+    worldGroup.add(rig.group);
+    animals.push({
+      kind: 'lamb',
+      rig,
+      originX: lx,
+      originY: ly,
+      originZ: lz,
+      phase: idx * 1.3,
+      radius: 1.4,
+      speed: 0.85,
+      collider: {
+        x: lx,
+        z: lz,
+        radius: 0.65,
+        minY: ly - 0.25,
+        maxY: ly + 1.05,
+        kind: 'animal',
+      },
+    });
+  });
 
-const doveMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5 });
-const beakMat = new THREE.MeshStandardMaterial({ color: 0xffb300, roughness: 0.4 });
-(
-[
-[26, 13.5, -18, 6.5],
-[-18, 11.0, -14, 7.0],
-[0, 16.5, -46, 8.0],
-[8, 9.5, 16, 6.0],
-] as Array<[number, number, number, number]>
-).forEach(([bx, by, bz, rad], idx) => {
-const bg = new THREE.Group();
-const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.12, 0.28, 6, 8), doveMat);
-torso.rotation.x = Math.PI / 2;
-bg.add(torso);
-const beak = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.14, 6), beakMat);
-beak.rotation.x = Math.PI / 2;
-beak.position.z = 0.25;
-bg.add(beak);
-const leftWing = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.03, 0.22), doveMat);
-leftWing.position.set(-0.24, 0.04, 0);
-bg.add(leftWing);
-const rightWing = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.03, 0.22), doveMat);
-rightWing.position.set(0.24, 0.04, 0);
-bg.add(rightWing);
-bg.position.set(bx, by, bz);
-worldGroup.add(bg);
-animals.push({
-kind: 'bird',
-group: bg,
-leftWing,
-rightWing,
-originX: bx,
-originY: by,
-originZ: bz,
-phase: idx * 1.6,
-radius: rad,
-speed: 0.95,
-});
-});
+  // 4. Sculpted Sea Turtles gliding near the Pirate Cove & beaches
+  (
+    [
+      [-21, -24, 0.5],
+      [28, 22, 3.1],
+    ] as Array<[number, number, number]>
+  ).forEach(([tx, tz, phase]) => {
+    const rig = createSeaTurtleMesh(1.05);
+    rig.group.position.set(tx, -0.05, tz);
+    worldGroup.add(rig.group);
+    animals.push({
+      kind: 'turtle',
+      rig,
+      originX: tx,
+      originY: -0.05,
+      originZ: tz,
+      phase,
+      radius: 4.2,
+      speed: 0.65,
+    });
+  });
 
-return animals;
+  // 5. Sculpted White Doves soaring with feathered wings & fanned tails
+  (
+    [
+      [26, 13.5, -18, 6.5],
+      [-18, 11.0, -14, 7.0],
+      [0, 16.5, -46, 8.0],
+      [6, 10.0, 26, 6.0],
+    ] as Array<[number, number, number, number]>
+  ).forEach(([bx, by, bz, rad], idx) => {
+    const rig = createDoveMesh(1.2, idx === 0);
+    rig.group.position.set(bx, by, bz);
+    worldGroup.add(rig.group);
+    animals.push({
+      kind: 'bird',
+      rig,
+      originX: bx,
+      originY: by,
+      originZ: bz,
+      phase: idx * 1.6,
+      radius: rad,
+      speed: 0.95,
+    });
+  });
+
+  return animals;
 }
 
 export function buildIslandWorld(
@@ -1865,49 +1827,59 @@ mv.capGroup.scale.set(1, 1, 1);
 }
 }
 
-for (const av of animals) {
-const aTime = t * av.speed + av.phase;
-if (av.kind === 'dolphin') {
-const cycle = aTime % (Math.PI * 2);
-av.group.position.x = av.originX + Math.cos(aTime * 0.5) * av.radius;
-av.group.position.z = av.originZ + Math.sin(aTime * 0.5) * av.radius;
-av.group.position.y = Math.max(-0.8, Math.sin(cycle) * 2.4 - 0.3);
-av.group.rotation.y = -aTime * 0.5;
-av.group.rotation.x = -Math.cos(cycle) * 0.55;
-} else if (av.kind === 'crab') {
-const cx = av.originX + Math.sin(aTime) * av.radius;
-av.group.position.x = cx;
-av.group.rotation.z = Math.sin(aTime * 4) * 0.12;
-if (av.collider) {
-av.collider.x = cx;
-av.collider.z = av.originZ;
-}
-} else if (av.kind === 'lamb') {
-const wx = av.originX + Math.cos(aTime * 0.6) * av.radius;
-const wz = av.originZ + Math.sin(aTime * 0.6) * av.radius;
-const wy = getIslandGroundHeight(wx, wz);
-av.group.position.set(
-wx,
-wy + Math.abs(Math.sin(aTime * 3.2)) * 0.08,
-wz,
-);
-av.group.rotation.y = -aTime * 0.6 + Math.PI;
-if (av.collider) {
-av.collider.x = wx;
-av.collider.z = wz;
-av.collider.minY = wy - 0.25;
-av.collider.maxY = wy + 1.0;
-}
-} else if (av.kind === 'bird') {
-av.group.position.x = av.originX + Math.cos(aTime) * av.radius;
-av.group.position.z = av.originZ + Math.sin(aTime) * av.radius;
-av.group.position.y = av.originY + Math.sin(aTime * 2.1) * 0.55;
-av.group.rotation.y = -aTime;
-const flap = Math.sin(t * 11 + av.phase) * 0.55;
-if (av.leftWing) av.leftWing.rotation.z = flap;
-if (av.rightWing) av.rightWing.rotation.z = -flap;
-}
-}
+    for (const av of animals) {
+      const aTime = t * av.speed + av.phase;
+      if (av.kind === 'dolphin') {
+        const cycle = aTime % (Math.PI * 2);
+        av.rig.group.position.x = av.originX + Math.cos(aTime * 0.5) * av.radius;
+        av.rig.group.position.z = av.originZ + Math.sin(aTime * 0.5) * av.radius;
+        av.rig.group.position.y = Math.max(-0.8, Math.sin(cycle) * 2.4 - 0.3);
+        av.rig.group.rotation.y = -aTime * 0.5;
+        av.rig.group.rotation.x = -Math.cos(cycle) * 0.52;
+        animateAnimalRig(av.rig, t, av.phase, 1.3);
+      } else if (av.kind === 'turtle') {
+        av.rig.group.position.x = av.originX + Math.cos(aTime) * av.radius;
+        av.rig.group.position.z = av.originZ + Math.sin(aTime) * av.radius;
+        av.rig.group.position.y = av.originY + Math.sin(t * 2.0 + av.phase) * 0.14;
+        av.rig.group.rotation.y = -aTime;
+        animateAnimalRig(av.rig, t, av.phase, 1.0);
+      } else if (av.kind === 'crab') {
+        const cx = av.originX + Math.sin(aTime) * av.radius;
+        const cy = getIslandGroundHeight(cx, av.originZ);
+        av.rig.group.position.set(cx, cy, av.originZ);
+        av.rig.group.rotation.z = Math.sin(aTime * 4) * 0.08;
+        animateAnimalRig(av.rig, t, av.phase, 1.25);
+        if (av.collider) {
+          av.collider.x = cx;
+          av.collider.z = av.originZ;
+          av.collider.minY = cy - 0.25;
+          av.collider.maxY = cy + 0.55;
+        }
+      } else if (av.kind === 'lamb') {
+        const wx = av.originX + Math.cos(aTime * 0.6) * av.radius;
+        const wz = av.originZ + Math.sin(aTime * 0.6) * av.radius;
+        const wy = getIslandGroundHeight(wx, wz);
+        av.rig.group.position.set(
+          wx,
+          wy + Math.abs(Math.sin(aTime * 3.2)) * 0.07,
+          wz,
+        );
+        av.rig.group.rotation.y = -aTime * 0.6 + Math.PI;
+        animateAnimalRig(av.rig, t, av.phase, 1.0);
+        if (av.collider) {
+          av.collider.x = wx;
+          av.collider.z = wz;
+          av.collider.minY = wy - 0.25;
+          av.collider.maxY = wy + 1.05;
+        }
+      } else if (av.kind === 'bird') {
+        av.rig.group.position.x = av.originX + Math.cos(aTime) * av.radius;
+        av.rig.group.position.z = av.originZ + Math.sin(aTime) * av.radius;
+        av.rig.group.position.y = av.originY + Math.sin(aTime * 2.1) * 0.55;
+        av.rig.group.rotation.y = -aTime;
+        animateAnimalRig(av.rig, t, av.phase, 1.15);
+      }
+    }
 
 mistTimer -= dt;
 if (mistTimer <= 0) {

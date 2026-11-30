@@ -7,6 +7,7 @@ TOTAL_GEMS,
 TOTAL_STARS,
 WORLD_THEMES,
 createSunGems,
+type WorldId,
 } from './game/phase1Logic';
 
 const INITIAL_HUD: HudSnapshot = {
@@ -48,6 +49,11 @@ if (!container) return;
 
 const params = new URLSearchParams(window.location.search);
 const autostart = params.get('autostart') === '1';
+const rawWorld = Number(params.get('world') || '1');
+const initialWorldId: WorldId =
+rawWorld === 2 || rawWorld === 3 || rawWorld === 4 || rawWorld === 5
+? rawWorld
+: 1;
 
 let engine: GameEngine | null = null;
 try {
@@ -57,6 +63,7 @@ container,
 setHud(snapshot);
 },
 autostart,
+initialWorldId,
 );
 engineRef.current = engine;
 } catch (err) {

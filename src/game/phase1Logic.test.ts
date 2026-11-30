@@ -1,11 +1,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+ARK_HULL_BOUNDS,
+ARK_PORTAL_POS,
+ARK_RAFT_PILLARS,
+ARK_SPAWN_POS,
 BRIDGE_BOUNDS,
 CAVERN_BRIDGE_BOUNDS,
 CAVERN_PORTAL_POS,
 CAVERN_SPAWN_POS,
 CAVERN_STALAGMITE_PILLARS,
+CELESTIAL_BRIDGE_BOUNDS,
+CELESTIAL_CLOUD_STONES,
+CELESTIAL_PORTAL_POS,
+CELESTIAL_SPAWN_POS,
 DESERT_OASIS_CENTER,
 DESERT_PORTAL_POS,
 DESERT_PYRAMID_CENTER,
@@ -33,7 +41,9 @@ createWindRings,
 createWorldBouncePads,
 createWorldStars,
 findNearestNpc,
+getArkGroundHeight,
 getCavernGroundHeight,
+getCelestialGroundHeight,
 getDesertGroundHeight,
 getIslandGroundHeight,
 resolveSolidCollisions,
@@ -122,6 +132,48 @@ Math.round(getIslandGroundHeight(-32, -16)),
 Math.round(getDesertGroundHeight(-32, -16)),
 'World 1 cove vs World 3 pyramid summit should have completely different elevation',
 );
+});
+
+test('World 4 Noahs Ark Sea has walkable Ark deck, upper cabin, rafts, and Rainbow Sanctuary', () => {
+const spawnH = getArkGroundHeight(ARK_SPAWN_POS.x, ARK_SPAWN_POS.z);
+const deckH = getArkGroundHeight(0, 14.0);
+const cabinRoofH = getArkGroundHeight(0, 0);
+const portalH = getArkGroundHeight(ARK_PORTAL_POS.x, ARK_PORTAL_POS.z);
+const eastCliffH = getArkGroundHeight(34.0, -24.0);
+
+assert.ok(spawnH > 2.5, `Ark south harbor should be dry ground, got ${spawnH}`);
+assert.ok(deckH >= ARK_HULL_BOUNDS.deckY, `Noahs Ark deck expected >= ${ARK_HULL_BOUNDS.deckY}, got ${deckH}`);
+assert.ok(cabinRoofH >= ARK_HULL_BOUNDS.cabinRoofY, `Noahs Ark cabin roof expected >= ${ARK_HULL_BOUNDS.cabinRoofY}, got ${cabinRoofH}`);
+assert.ok(eastCliffH > 11.5, `Ark east cliff expected > 11.5, got ${eastCliffH}`);
+assert.ok(portalH > 10.5, `Ark rainbow sanctuary plateau expected > 10.5, got ${portalH}`);
+
+for (const raft of ARK_RAFT_PILLARS) {
+assert.ok(
+getArkGroundHeight(raft.x, raft.z) >= raft.topY,
+`Floating timber raft at (${raft.x},${raft.z}) must be walkable`,
+);
+}
+});
+
+test('World 5 Celestial Cloud Garden has floating islands, Marble Sky-Viaduct, Cloud-Stones, and New Jerusalem Sanctuary', () => {
+const spawnH = getCelestialGroundHeight(CELESTIAL_SPAWN_POS.x, CELESTIAL_SPAWN_POS.z);
+const bridgeMidH = getCelestialGroundHeight(0, -3.5);
+const treeIslandH = getCelestialGroundHeight(-35.0, -16.0);
+const watchtowerH = getCelestialGroundHeight(35.0, -24.0);
+const portalH = getCelestialGroundHeight(CELESTIAL_PORTAL_POS.x, CELESTIAL_PORTAL_POS.z);
+
+assert.ok(spawnH > 4.0, `Celestial arrival island expected > 4.0, got ${spawnH}`);
+assert.ok(bridgeMidH >= CELESTIAL_BRIDGE_BOUNDS.baseY + 1.0, `Marble viaduct arch expected >= ${CELESTIAL_BRIDGE_BOUNDS.baseY + 1.0}, got ${bridgeMidH}`);
+assert.ok(treeIslandH > 6.4, `West Tree of Life island expected > 6.4, got ${treeIslandH}`);
+assert.ok(watchtowerH > 13.8, `East watchtower terrace expected > 13.8, got ${watchtowerH}`);
+assert.ok(portalH > 12.2, `Golden City sanctuary expected > 12.2, got ${portalH}`);
+
+for (const stone of CELESTIAL_CLOUD_STONES) {
+assert.ok(
+getCelestialGroundHeight(stone.x, stone.z) >= stone.topY,
+`Celestial cloud-stone at (${stone.x},${stone.z}) must be walkable`,
+);
+}
 });
 
 test('clampDt prevents large simulation jumps on frame spikes', () => {
@@ -235,9 +287,11 @@ assert.equal(checkPortalVictory(player), true);
 assert.equal(player.won, true);
 });
 
-test('all 3 playable worlds have distinct themes, 10 stars, 5 bounce pads, 3 NPCs, and 3 unique Biblical Treasure Chests with valid cues', () => {
-assert.equal(TOTAL_WORLDS, 3);
-for (const w of [1, 2, 3] as WorldId[]) {
+test('all 5 playable worlds have distinct themes, 10 stars, 5 bounce pads, 4 NPCs (20 total), and 3 unique Biblical Treasure Chests (15 total) with valid cues', () => {
+assert.equal(TOTAL_WORLDS, 5);
+let totalNpcs = 0;
+let totalChests = 0;
+for (const w of [1, 2, 3, 4, 5] as WorldId[]) {
 const theme = WORLD_THEMES[w];
 assert.ok(theme);
 assert.ok(STORY_CUES[theme.introCueId], `Missing intro cue ${theme.introCueId}`);
@@ -253,6 +307,7 @@ assert.equal(createWorldBouncePads(w).length, 5);
 
 const chests = createSunGems(w);
 assert.equal(chests.length, 3);
+totalChests += chests.length;
 for (const c of chests) {
 assert.ok(c.bibleVerse.length > 3);
 assert.ok(c.shortMeaning.length > 10);
@@ -260,15 +315,18 @@ assert.ok(STORY_CUES[c.cueId], `Missing chest story cue ${c.cueId}`);
 }
 
 const npcs = createIslandNpcs(w);
-assert.equal(npcs.length, 3);
+assert.equal(npcs.length, 4);
+totalNpcs += npcs.length;
 for (const n of npcs) {
 assert.ok(n.y > 0.5, `Expected NPC ${n.name} on dry ground in world ${w}, got ${n.y}`);
 assert.ok(STORY_CUES[n.cueId], `Missing NPC story cue ${n.cueId}`);
 }
 }
+assert.equal(totalNpcs, 20);
+assert.equal(totalChests, 15);
 });
 
-test('three third-party NPCs have proximity detection', () => {
+test('third-party NPCs have proximity detection', () => {
 const npcs = createIslandNpcs(1);
 const near = findNearestNpc(npcs[0].x + 1.0, npcs[0].y, npcs[0].z, npcs);
 assert.equal(near?.id, npcs[0].id);
@@ -282,7 +340,7 @@ assert.ok(
 `Cue ${cueId} contains XML/stage tag in spoken text: ${line.text}`,
 );
 assert.ok(
-!/^(Waka|Holy|Oli|CapitanCoral|Mateo|Ixchel|MineroNoe|Ester|Samuel|David|Miriam|Caleb)\s*:/i.test(line.text),
+!/^(Waka|Holy|Oli|CapitanCoral|Mateo|Ixchel|Ana|MineroNoe|Ester|Samuel|Lucas|David|Miriam|Caleb|Josue|PatriarcaNoe|Pedro|Jonas|Rebeca|Elias|Rut|Salomon|Gabriel)\s*:/i.test(line.text),
 `Cue ${cueId} contains speaker prefix in spoken text: ${line.text}`,
 );
 assert.equal(sanitizeSpokenText(line.text), line.text.trim());

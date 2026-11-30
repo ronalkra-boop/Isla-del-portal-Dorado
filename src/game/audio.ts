@@ -44,7 +44,7 @@ import {
   private voiceGain: GainNode | null = null;
   private musicTimer: number | null = null;
   private musicStep = 0;
-  private currentWorldId: 1 | 2 | 3 = 1;
+  private currentWorldId: 1 | 2 | 3 | 4 | 5 = 1;
   private isDucking = false;
   private lastStepTime = 0;
 
@@ -137,10 +137,10 @@ import {
   return this.muted;
   }
 
-  public setWorldTheme(worldId: 1 | 2 | 3): void {
-  this.currentWorldId = worldId;
-  this.musicStep = 0;
-  this.applyGainLevels();
+  public setWorldTheme(worldId: 1 | 2 | 3 | 4 | 5): void {
+    this.currentWorldId = worldId;
+    this.musicStep = 0;
+    this.applyGainLevels();
   }
 
   public startAmbience(): void {
@@ -189,84 +189,109 @@ import {
   private startBackgroundMusicLoop(): void {
   if (this.musicTimer !== null || typeof window === 'undefined') return;
 
-  // World 1: Sunny Tropical Marimba (C Major pentatonic)
-  // World 2: Mysterious Subterranean Crystal Celesta (D Minor / Dorian)
-  // World 3: Warm Golden Desert Oud & Harp (E Hijaz / Phrygian-Dominant)
-  const worldMelodies: Record<1 | 2 | 3, Array<number | null>> = {
-  1: [
-  523.25, null, 659.25, 783.99, 880.0, null, 783.99, 659.25,
-  587.33, null, 659.25, 783.99, 1046.5, null, 783.99, null,
-  ],
-  2: [
-  587.33, null, 698.46, null, 880.0, 783.99, 698.46, null,
-  659.25, null, 587.33, 523.25, 587.33, null, 880.0, null,
-  ],
-  3: [
-  659.25, 698.46, 830.61, null, 880.0, 830.61, 698.46, 659.25,
-  587.33, null, 659.25, 698.46, 830.61, null, 659.25, null,
-  ],
-  };
+    // World 1: Sunny Tropical Marimba (C Major pentatonic)
+    // World 2: Mysterious Subterranean Crystal Celesta (D Minor / Dorian)
+    // World 3: Warm Golden Desert Oud & Harp (E Hijaz / Phrygian-Dominant)
+    // World 4: Joyful Maritime Noah's Ark Harp (G Major sea shanty / gentle wave arpeggio)
+    // World 5: Radiant Celestial Cloud Chimes (F Lydian luminous harp)
+    const worldMelodies: Record<1 | 2 | 3 | 4 | 5, Array<number | null>> = {
+      1: [
+        523.25, null, 659.25, 783.99, 880.0, null, 783.99, 659.25,
+        587.33, null, 659.25, 783.99, 1046.5, null, 783.99, null,
+      ],
+      2: [
+        587.33, null, 698.46, null, 880.0, 783.99, 698.46, null,
+        659.25, null, 587.33, 523.25, 587.33, null, 880.0, null,
+      ],
+      3: [
+        659.25, 698.46, 830.61, null, 880.0, 830.61, 698.46, 659.25,
+        587.33, null, 659.25, 698.46, 830.61, null, 659.25, null,
+      ],
+      4: [
+        392.0, null, 493.88, 587.33, 783.99, null, 659.25, 587.33,
+        523.25, null, 587.33, 659.25, 783.99, null, 587.33, null,
+      ],
+      5: [
+        698.46, null, 880.0, 987.77, 1046.5, null, 987.77, 880.0,
+        783.99, null, 880.0, 1046.5, 1396.91, null, 1046.5, null,
+      ],
+    };
 
-  const worldBass: Record<1 | 2 | 3, number[]> = {
-  1: [130.81, 174.61, 196.0, 130.81],
-  2: [146.83, 130.81, 116.54, 146.83],
-  3: [164.81, 174.61, 146.83, 164.81],
-  };
+    const worldBass: Record<1 | 2 | 3 | 4 | 5, number[]> = {
+      1: [130.81, 174.61, 196.0, 130.81],
+      2: [146.83, 130.81, 116.54, 146.83],
+      3: [164.81, 174.61, 146.83, 164.81],
+      4: [196.0, 146.83, 130.81, 196.0],
+      5: [174.61, 196.0, 220.0, 174.61],
+    };
 
-  this.musicTimer = window.setInterval(() => {
-  if (
-  this.muted ||
-  !this.musicEnabled ||
-  !this.ctx ||
-  !this.musicMasterGain
-  ) {
-  return;
-  }
-  if (this.ctx.state === 'suspended') return;
+    this.musicTimer = window.setInterval(() => {
+      if (
+        this.muted ||
+        !this.musicEnabled ||
+        !this.ctx ||
+        !this.musicMasterGain
+      ) {
+        return;
+      }
+      if (this.ctx.state === 'suspended') return;
 
-  const now = this.ctx.currentTime;
-  const melody = worldMelodies[this.currentWorldId] || worldMelodies[1];
-  const bass = worldBass[this.currentWorldId] || worldBass[1];
-  const step = this.musicStep % melody.length;
-  this.musicStep++;
+      const now = this.ctx.currentTime;
+      const melody = worldMelodies[this.currentWorldId] || worldMelodies[1];
+      const bass = worldBass[this.currentWorldId] || worldBass[1];
+      const step = this.musicStep % melody.length;
+      this.musicStep++;
 
-  const noteFreq = melody[step];
-  if (noteFreq) {
-  const osc = this.ctx.createOscillator();
-  const noteGain = this.ctx.createGain();
+      const noteFreq = melody[step];
+      if (noteFreq) {
+        const osc = this.ctx.createOscillator();
+        const noteGain = this.ctx.createGain();
 
-  if (this.currentWorldId === 2) {
-  osc.type = 'sine';
-  osc.frequency.setValueAtTime(noteFreq, now);
-  noteGain.gain.setValueAtTime(0.001, now);
-  noteGain.gain.linearRampToValueAtTime(0.095, now + 0.015);
-  noteGain.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
-  osc.connect(noteGain);
-  noteGain.connect(this.musicMasterGain);
-  osc.start(now);
-  osc.stop(now + 0.68);
-  } else if (this.currentWorldId === 3) {
-  osc.type = 'triangle';
-  osc.frequency.setValueAtTime(noteFreq * 0.75, now);
-  noteGain.gain.setValueAtTime(0.001, now);
-  noteGain.gain.linearRampToValueAtTime(0.11, now + 0.012);
-  noteGain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
-  osc.connect(noteGain);
-  noteGain.connect(this.musicMasterGain);
-  osc.start(now);
-  osc.stop(now + 0.45);
-  } else {
-  osc.type = 'sine';
-  osc.frequency.setValueAtTime(noteFreq, now);
-  noteGain.gain.setValueAtTime(0.001, now);
-  noteGain.gain.linearRampToValueAtTime(0.11, now + 0.015);
-  noteGain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
-  osc.connect(noteGain);
-  noteGain.connect(this.musicMasterGain);
-  osc.start(now);
-  osc.stop(now + 0.36);
-  }
-  }
+        if (this.currentWorldId === 2 || this.currentWorldId === 5) {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(noteFreq, now);
+          noteGain.gain.setValueAtTime(0.001, now);
+          noteGain.gain.linearRampToValueAtTime(
+            this.currentWorldId === 5 ? 0.085 : 0.095,
+            now + 0.015,
+          );
+          noteGain.gain.exponentialRampToValueAtTime(0.001, now + 0.68);
+          osc.connect(noteGain);
+          noteGain.connect(this.musicMasterGain);
+          osc.start(now);
+          osc.stop(now + 0.7);
+        } else if (this.currentWorldId === 3) {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(noteFreq * 0.75, now);
+          noteGain.gain.setValueAtTime(0.001, now);
+          noteGain.gain.linearRampToValueAtTime(0.11, now + 0.012);
+          noteGain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+          osc.connect(noteGain);
+          noteGain.connect(this.musicMasterGain);
+          osc.start(now);
+          osc.stop(now + 0.45);
+        } else if (this.currentWorldId === 4) {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(noteFreq, now);
+          noteGain.gain.setValueAtTime(0.001, now);
+          noteGain.gain.linearRampToValueAtTime(0.1, now + 0.018);
+          noteGain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+          osc.connect(noteGain);
+          noteGain.connect(this.musicMasterGain);
+          osc.start(now);
+          osc.stop(now + 0.52);
+        } else {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(noteFreq, now);
+          noteGain.gain.setValueAtTime(0.001, now);
+          noteGain.gain.linearRampToValueAtTime(0.11, now + 0.015);
+          noteGain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+          osc.connect(noteGain);
+          noteGain.connect(this.musicMasterGain);
+          osc.start(now);
+          osc.stop(now + 0.36);
+        }
+      }
 
   if (step % 4 === 0) {
   const bassFreq = bass[Math.floor(step / 4) % bass.length];
@@ -683,7 +708,15 @@ import {
       const gain = ctx.createGain();
       osc.type = 'triangle';
       const basePitch =
-      this.currentWorldId === 2 ? 145 : this.currentWorldId === 3 ? 92 : 110;
+        this.currentWorldId === 2
+          ? 145
+          : this.currentWorldId === 3
+            ? 92
+            : this.currentWorldId === 4
+              ? 128
+              : this.currentWorldId === 5
+                ? 158
+                : 110;
       const pitch = basePitch + (Math.random() - 0.5) * 16;
       osc.frequency.setValueAtTime(pitch, now);
       osc.frequency.exponentialRampToValueAtTime(52, now + 0.06);

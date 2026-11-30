@@ -4,7 +4,9 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { AdventureAudio } from './audio';
+import { buildArkWorld } from './models/arkWorld';
 import { buildCavernWorld } from './models/cavernWorld';
+import { buildCelestialWorld } from './models/celestialWorld';
 import { buildDesertWorld } from './models/desertWorld';
 import { createExplorerGirl, updateExplorerPose } from './models/explorerGirl';
 import { buildIslandWorld, type WorldBuildResult } from './models/islandWorld';
@@ -220,6 +222,7 @@ constructor(
 container: HTMLElement,
 onHudUpdate: (snapshot: HudSnapshot) => void,
 autostart: boolean,
+initialWorldId: WorldId = 1,
 ) {
 this.container = container;
 this.onHudUpdate = onHudUpdate;
@@ -374,7 +377,7 @@ this.audio.setServerTtsAvailable(data.ttsConfigured);
 }
 
 if (autostart) {
-this.startGame();
+this.selectWorld(initialWorldId);
 } else {
 this.setPhase('title');
 this.positionTitleCamera(0);
@@ -392,7 +395,7 @@ this.skyMat.uniforms.uMidSkyColor.value.setHex(theme.skyMidHex);
 this.skyMat.uniforms.uHorizonColor.value.setHex(theme.skyHorizonHex);
 this.skyMat.uniforms.uSunGlowColor.value.setHex(theme.sunGlowHex);
 this.skyMat.uniforms.uCloudTint.value.setHex(
-worldId === 3 ? 0xfff0d4 : 0xfffaf2,
+worldId === 3 ? 0xfff0d4 : worldId === 5 ? 0xfff6e0 : 0xfffaf2,
 );
 
 this.hemiLight.color.setHex(theme.hemiSkyHex);
@@ -404,12 +407,14 @@ this.sunLight.intensity = theme.sunIntensity;
 this.renderer.toneMappingExposure = theme.exposure;
 
 this.scene.fog = new THREE.FogExp2(theme.fogHex, theme.fogDensity);
+this.oceanMat.uniforms.uFogColor.value.setHex(theme.fogHex);
 
 // Generate bright Nintendo world-matched PMREM reflections
 this.envHandle?.dispose();
 this.envHandle = createWorldEnvironmentMap(this.renderer, worldId);
 this.scene.environment = this.envHandle.texture;
-this.scene.environmentIntensity = worldId === 2 ? 0.46 : 0.42;
+this.scene.environmentIntensity =
+worldId === 2 ? 0.46 : worldId === 5 ? 0.44 : 0.42;
 
 if (this.bloomPass) {
 if (worldId === 2) {
@@ -420,6 +425,14 @@ this.bloomPass.radius = 0.58;
 this.bloomPass.strength = 0.34;
 this.bloomPass.threshold = 0.84;
 this.bloomPass.radius = 0.48;
+} else if (worldId === 4) {
+this.bloomPass.strength = 0.28;
+this.bloomPass.threshold = 0.86;
+this.bloomPass.radius = 0.48;
+} else if (worldId === 5) {
+this.bloomPass.strength = 0.3;
+this.bloomPass.threshold = 0.85;
+this.bloomPass.radius = 0.52;
 } else {
 this.bloomPass.strength = 0.3;
 this.bloomPass.threshold = 0.86;
@@ -428,7 +441,7 @@ this.bloomPass.radius = 0.5;
 }
 
 // Show/hide world-specific backdrop meshes
-this.oceanMesh.visible = worldId === 1;
+this.oceanMesh.visible = worldId === 1 || worldId === 4;
 this.pirateShip.visible = worldId === 1;
 this.skyDome.visible = worldId !== 2; // World 2 is inside its own enclosed 3D Cavern Dome!
 
@@ -448,6 +461,26 @@ this.npcsDef,
 }
 if (worldId === 3) {
 return buildDesertWorld(
+this.starsDef,
+this.maxAniso,
+this.gemsDef,
+this.bouncePadsDef,
+this.windRingsDef,
+this.npcsDef,
+);
+}
+if (worldId === 4) {
+return buildArkWorld(
+this.starsDef,
+this.maxAniso,
+this.gemsDef,
+this.bouncePadsDef,
+this.windRingsDef,
+this.npcsDef,
+);
+}
+if (worldId === 5) {
+return buildCelestialWorld(
 this.starsDef,
 this.maxAniso,
 this.gemsDef,
@@ -540,7 +573,15 @@ this.triggerStoryCue(WORLD_THEMES[this.worldId].introCueId);
 
 public travelToNextWorld(): void {
 const nextWorld: WorldId =
-this.worldId === 1 ? 2 : this.worldId === 2 ? 3 : 1;
+this.worldId === 1
+? 2
+: this.worldId === 2
+? 3
+: this.worldId === 3
+? 4
+: this.worldId === 4
+? 5
+: 1;
 this.selectWorld(nextWorld);
 }
 
@@ -774,19 +815,19 @@ this.camera.lookAt(this._camTarget);
 }
 
 private positionTitleCamera(t: number): void {
-const sway = Math.sin(t * 0.32) * 0.85;
+const sway = Math.sin(t * 0.32) * 0.65;
 this.camera.position.set(
-this.player.x + 4.4 + sway,
-this.player.y + 2.55,
-this.player.z + 5.2,
+this.player.x + 2.4 + sway,
+this.player.y + 2.45,
+this.player.z + 5.8,
 );
 this._camTarget.set(
-this.player.x - 3.6,
-this.player.y + 1.35,
-this.player.z - 15.0,
+this.player.x - 5.2,
+this.player.y + 1.45,
+this.player.z - 14.5,
 );
 this.camera.lookAt(this._camTarget);
-this.explorerRig.root.rotation.y = 0.42 + Math.sin(t * 0.45) * 0.08;
+this.explorerRig.root.rotation.y = 0.38 + Math.sin(t * 0.45) * 0.08;
 }
 
 public toggleGraphicsQuality(): void {
@@ -999,8 +1040,10 @@ this.totalTime += frameDt;
 const t = this.totalTime;
 this.skyMat.uniforms.uTime.value = t;
 
-if (this.worldId === 1) {
+if (this.worldId === 1 || this.worldId === 4) {
 this.oceanMat.uniforms.uTime.value = t;
+}
+if (this.worldId === 1) {
 this.pirateShip.position.y =
 PIRATE_SHIP_ORIGIN.y + Math.sin(t * 1.25) * 0.24;
 this.pirateShip.rotation.z = Math.sin(t * 0.95) * 0.045;

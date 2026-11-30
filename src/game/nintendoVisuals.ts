@@ -111,39 +111,53 @@ return mat;
 * so metals, crystals, eyes, skin, and water catch lively Nintendo highlights.
 */
 export function createWorldEnvironmentMap(
-renderer: THREE.WebGLRenderer,
-worldId: 1 | 2 | 3,
+  renderer: THREE.WebGLRenderer,
+  worldId: 1 | 2 | 3 | 4 | 5,
 ): WorldEnvironmentHandle {
-const envScene = new THREE.Scene();
+  const envScene = new THREE.Scene();
 
-const configs: Record<
-1 | 2 | 3,
-{ top: number; horizon: number; ground: number; sun: number; accent: number }
-> = {
-1: {
-top: 0x3b9eff,
-horizon: 0xa6e8ff,
-ground: 0x3f8f47,
-sun: 0xffe4a8,
-accent: 0x2ed4c8,
-},
-2: {
-top: 0x26296b,
-horizon: 0x4558b5,
-ground: 0x1a2d4f,
-sun: 0x70f5ff,
-accent: 0xc878ff,
-},
-3: {
-top: 0x5ba8eb,
-horizon: 0xf7d8a3,
-ground: 0xb87a3d,
-sun: 0xffe7b3,
-accent: 0xffa64d,
-},
-};
+  const configs: Record<
+    1 | 2 | 3 | 4 | 5,
+    { top: number; horizon: number; ground: number; sun: number; accent: number }
+  > = {
+    1: {
+      top: 0x3b9eff,
+      horizon: 0xa6e8ff,
+      ground: 0x3f8f47,
+      sun: 0xffe4a8,
+      accent: 0x2ed4c8,
+    },
+    2: {
+      top: 0x26296b,
+      horizon: 0x4558b5,
+      ground: 0x1a2d4f,
+      sun: 0x70f5ff,
+      accent: 0xc878ff,
+    },
+    3: {
+      top: 0x5ba8eb,
+      horizon: 0xf7d8a3,
+      ground: 0xb87a3d,
+      sun: 0xffe7b3,
+      accent: 0xffa64d,
+    },
+    4: {
+      top: 0x1f87e8,
+      horizon: 0xb8eeff,
+      ground: 0x1b7a8c,
+      sun: 0xfff0ba,
+      accent: 0x3ae3d8,
+    },
+    5: {
+      top: 0x4d92f0,
+      horizon: 0xfff2d6,
+      ground: 0x7bc47f,
+      sun: 0xfff7cc,
+      accent: 0x9cf2ff,
+    },
+  };
 
-const c = configs[worldId];
+  const c = configs[worldId];
 
 const dome = new THREE.Mesh(
 new THREE.SphereGeometry(20, 16, 12),
