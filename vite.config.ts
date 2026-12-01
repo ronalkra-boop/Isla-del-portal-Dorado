@@ -25,7 +25,7 @@ description: 'Aventura bíblica 3D con Holy y Waka por 5 mundos mágicos, 20 per
 theme_color: '#0c2738',
 background_color: '#0c2738',
 display: 'standalone',
-orientation: 'any',
+orientation: 'landscape',
 lang: 'es',
 start_url: '/',
 scope: '/',

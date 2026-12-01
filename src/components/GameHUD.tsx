@@ -34,17 +34,37 @@ fn();
 };
 }
 
-function tryLockLandscape(): void {
-try {
-const orientation = window.screen?.orientation as
-| (ScreenOrientation & { lock?: (mode: string) => Promise<void> })
-| undefined;
-if (orientation && typeof orientation.lock === 'function') {
-void orientation.lock('landscape').catch(() => {});
-}
-} catch {
-// ignore
-}
+async function tryLockLandscape(forceFullscreen = false): Promise<void> {
+  try {
+    const isCoarsePointer =
+      window.matchMedia?.('(pointer: coarse)').matches ||
+      /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+    const isStandalone =
+      window.matchMedia?.('(display-mode: standalone)').matches ||
+      (window.navigator as Navigator & { standalone?: boolean }).standalone === true;
+
+    const docEl = document.documentElement as HTMLElement & {
+      requestFullscreen?: (options?: FullscreenOptions) => Promise<void>;
+      webkitRequestFullscreen?: () => Promise<void>;
+    };
+
+    if ((forceFullscreen || (isCoarsePointer && !isStandalone)) && !document.fullscreenElement) {
+      if (typeof docEl.requestFullscreen === 'function') {
+        await docEl.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
+      } else if (typeof docEl.webkitRequestFullscreen === 'function') {
+        await Promise.resolve(docEl.webkitRequestFullscreen()).catch(() => {});
+      }
+    }
+
+    const orientation = window.screen?.orientation as
+      | (ScreenOrientation & { lock?: (mode: string) => Promise<void> })
+      | undefined;
+    if (orientation && typeof orientation.lock === 'function') {
+      await orientation.lock('landscape').catch(() => {});
+    }
+  } catch {
+    // Some browsers (e.g., iOS Safari) do not support orientation lock
+  }
 }
 
 function StarSvg({ filled = true, size = 22 }: { filled?: boolean; size?: number }) {
@@ -313,6 +333,9 @@ onVirtualInput,
 const [selectedOption, setSelectedOption] = useState<number | null>(null);
 const [showWakaQuizHint, setShowWakaQuizHint] = useState(false);
 const [knobOffset, setKnobOffset] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+const [chestsDrawerOpen, setChestsDrawerOpen] = useState(false);
+const [optionsMenuOpen, setOptionsMenuOpen] = useState(false);
+const [storyExpanded, setStoryExpanded] = useState(false);
 
 const joyRef = useRef<HTMLDivElement | null>(null);
 const joyPointerIdRef = useRef<number | null>(null);
@@ -320,11 +343,27 @@ const jumpPointerIdRef = useRef<number | null>(null);
 const descendPointerIdRef = useRef<number | null>(null);
 
 useEffect(() => {
+  // Automatically request landscape lock when launched as an installed standalone PWA
+  const isStandalone =
+    window.matchMedia?.('(display-mode: standalone)').matches ||
+    (window.navigator as Navigator & { standalone?: boolean }).standalone === true;
+  if (isStandalone) {
+    void tryLockLandscape(false);
+  }
+}, []);
+
+useEffect(() => {
+  setStoryExpanded(false);
+}, [hud.activeStoryCue?.cueId]);
+
+useEffect(() => {
 if (hud.phase !== 'playing') {
 joyPointerIdRef.current = null;
 jumpPointerIdRef.current = null;
 descendPointerIdRef.current = null;
 setKnobOffset({ x: 0, y: 0 });
+setChestsDrawerOpen(false);
+setOptionsMenuOpen(false);
 onVirtualInput?.({
 analogX: 0,
 analogY: 0,
@@ -334,7 +373,7 @@ descend: false,
 }
 }, [hud.phase, onVirtualInput]);
 
-const maxJoyRadius = 40;
+const maxJoyRadius = 34;
 const updateJoystick = (clientX: number, clientY: number) => {
 const el = joyRef.current;
 if (!el) return;
@@ -427,19 +466,19 @@ return `${m}:${rem.toString().padStart(2, '0')}`;
 
 if (hud.phase === 'title') {
 return (
-<div className="pointer-events-none fixed inset-0 z-10 flex flex-col justify-between p-6 md:p-10">
+<div className="pointer-events-none fixed inset-0 z-10 flex flex-col justify-between overflow-y-auto p-4 sm:p-6 md:p-10">
 <OfflineIndicator />
 <div
 aria-hidden="true"
-className="fixed inset-y-0 left-0 w-[580px] max-w-full bg-gradient-to-r from-[#0e222e]/88 via-[#0e222e]/48 to-transparent"
+className="fixed inset-y-0 left-0 w-[560px] max-w-full bg-gradient-to-r from-[#0e222e]/88 via-[#0e222e]/48 to-transparent"
 />
-<div className="fixed top-4 right-4 z-20 sm:top-6 sm:right-6">
+<div className="fixed top-3 right-3 z-20 sm:top-5 sm:right-5">
 <PWAInstallButton />
 </div>
 
-<div className="relative z-10 max-w-xl pt-2 md:pt-6">
-<div className="mb-3 flex items-center gap-3">
-<svg width="44" height="44" viewBox="0 0 48 48" aria-hidden="true" className="shrink-0">
+<div className="relative z-10 max-w-xl pt-1 sm:pt-2 md:pt-6">
+<div className="mb-1.5 flex items-center gap-2 sm:mb-3 sm:gap-3">
+<svg width="34" height="34" viewBox="0 0 48 48" aria-hidden="true" className="shrink-0 sm:h-11 sm:w-11">
 <circle cx="24" cy="24" r="20" fill="#3d2411" stroke="#f5c451" strokeWidth="3" />
 <path
 d="M24 9l4.2 8.7 9.6 1.3-7 6.7 1.7 9.5L24 30.6l-8.5 4.6 1.7-9.5-7-6.7 9.6-1.3L24 9z"
@@ -449,16 +488,16 @@ strokeWidth="1.5"
 strokeLinejoin="round"
 />
 </svg>
-<span className="font-display text-sm font-semibold tracking-wider text-amber-200 uppercase">
+<span className="font-display text-xs font-semibold tracking-wider text-amber-200 uppercase sm:text-sm">
 Aventura Bíblica 3D · 5 Mundos Únicos
 </span>
 </div>
 
-<h1 className="font-display text-stroke-warm text-4xl leading-tight font-bold text-amber-50 sm:text-5xl [text-wrap:balance]">
+<h1 className="font-display text-stroke-warm text-3xl leading-tight font-bold text-amber-50 sm:text-4xl lg:text-5xl [text-wrap:balance]">
 Isla del Portal Dorado
 </h1>
 
-<p className="mt-2.5 max-w-md text-sm leading-snug text-amber-50/95 drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)] sm:text-base">
+<p className="mt-1.5 max-w-md text-xs leading-snug text-amber-50/95 drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)] sm:mt-2.5 sm:text-sm md:text-base">
 Explora con <strong>Holy</strong> y su divertida guacamaya guía <strong>Waka</strong>{' '}
 cinco mundos bíblicos: la <strong>Isla Tropical</strong>, la{' '}
 <strong>Caverna de Cristal</strong>, el <strong>Desierto del Éxodo</strong>, el{' '}
@@ -466,63 +505,63 @@ cinco mundos bíblicos: la <strong>Isla Tropical</strong>, la{' '}
 <strong>15 Cofres Bíblicos</strong>, 20 personajes y animales esculpidos.
 </p>
 
-<div className="mt-4 flex max-w-md flex-wrap items-center gap-2">
+<div className="mt-3 flex max-w-lg flex-wrap items-center gap-1.5 sm:mt-4 sm:gap-2">
 <button
 type="button"
 data-start="true"
 onClick={blurAfter(() => {
-tryLockLandscape();
+void tryLockLandscape();
 onStart();
 })}
-className="pointer-events-auto cursor-pointer rounded-xl border-2 border-[#ffe28a] bg-[#d97b18] px-5 py-2.5 font-display text-base font-bold whitespace-nowrap text-amber-50 shadow-[0_5px_0_#7c3f08,0_10px_20px_rgba(0,0,0,0.45)] transition-transform duration-150 hover:-translate-y-0.5 hover:bg-[#e58822]"
+className="pointer-events-auto cursor-pointer rounded-xl border-2 border-[#ffe28a] bg-[#d97b18] px-4 py-2 font-display text-sm font-bold whitespace-nowrap text-amber-50 shadow-[0_4px_0_#7c3f08,0_8px_18px_rgba(0,0,0,0.45)] transition-transform duration-150 hover:-translate-y-0.5 hover:bg-[#e58822] sm:px-5 sm:py-2.5 sm:text-base"
 >
 Explorar Mundo 1 · Isla Tropical
 </button>
 <button
 type="button"
 onClick={blurAfter(() => {
-tryLockLandscape();
+void tryLockLandscape();
 onSelectWorld(2);
 })}
-className="pointer-events-auto cursor-pointer rounded-xl border border-cyan-300/60 bg-[#182142]/92 px-3 py-2 font-display text-xs font-semibold text-cyan-100 shadow-md transition-colors hover:bg-[#233163]"
+className="pointer-events-auto cursor-pointer rounded-xl border border-cyan-300/60 bg-[#182142]/92 px-2.5 py-1.5 font-display text-[11px] font-semibold text-cyan-100 shadow-md transition-colors hover:bg-[#233163] sm:px-3 sm:py-2 sm:text-xs"
 >
 Mundo 2 · Caverna
 </button>
 <button
 type="button"
 onClick={blurAfter(() => {
-tryLockLandscape();
+void tryLockLandscape();
 onSelectWorld(3);
 })}
-className="pointer-events-auto cursor-pointer rounded-xl border border-amber-300/60 bg-[#47250e]/92 px-3 py-2 font-display text-xs font-semibold text-amber-100 shadow-md transition-colors hover:bg-[#613314]"
+className="pointer-events-auto cursor-pointer rounded-xl border border-amber-300/60 bg-[#47250e]/92 px-2.5 py-1.5 font-display text-[11px] font-semibold text-amber-100 shadow-md transition-colors hover:bg-[#613314] sm:px-3 sm:py-2 sm:text-xs"
 >
 Mundo 3 · Desierto
 </button>
 <button
 type="button"
 onClick={blurAfter(() => {
-tryLockLandscape();
+void tryLockLandscape();
 onSelectWorld(4);
 })}
-className="pointer-events-auto cursor-pointer rounded-xl border border-sky-300/65 bg-[#0e415e]/94 px-3 py-2 font-display text-xs font-semibold text-sky-100 shadow-md transition-colors hover:bg-[#145980]"
+className="pointer-events-auto cursor-pointer rounded-xl border border-sky-300/65 bg-[#0e415e]/94 px-2.5 py-1.5 font-display text-[11px] font-semibold text-sky-100 shadow-md transition-colors hover:bg-[#145980] sm:px-3 sm:py-2 sm:text-xs"
 >
 Mundo 4 · Arca de Noé
 </button>
 <button
 type="button"
 onClick={blurAfter(() => {
-tryLockLandscape();
+void tryLockLandscape();
 onSelectWorld(5);
 })}
-className="pointer-events-auto cursor-pointer rounded-xl border border-yellow-200/75 bg-[#3c2d5e]/94 px-3 py-2 font-display text-xs font-semibold text-amber-100 shadow-md transition-colors hover:bg-[#513d7d]"
+className="pointer-events-auto cursor-pointer rounded-xl border border-yellow-200/75 bg-[#3c2d5e]/94 px-2.5 py-1.5 font-display text-[11px] font-semibold text-amber-100 shadow-md transition-colors hover:bg-[#513d7d] sm:px-3 sm:py-2 sm:text-xs"
 >
 Mundo 5 · Jardín Celestial
 </button>
 </div>
 </div>
 
-<div aria-hidden="true" className="fixed inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/45 to-transparent" />
-<p className="relative z-10 text-center text-xs font-semibold tracking-wide text-amber-50 drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)] sm:text-sm">
+<div aria-hidden="true" className="fixed inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/45 to-transparent" />
+<p className="relative z-10 mt-2 hidden text-center text-xs font-semibold tracking-wide text-amber-50 drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)] md:block sm:text-sm">
 Joystick / WASD Mover · Botón / Espacio Saltar y Volar · F Hablar / Reto Bíblico · G Guía Waka
 </p>
 </div>
@@ -549,58 +588,74 @@ hud.worldId === 1
 return (
 <div className="pointer-events-none fixed inset-0 z-10">
 <OfflineIndicator />
-{/* Top-Left Adventure & Biblical Treasures Cluster */}
-<div className="fixed top-3 left-3 flex max-w-xs flex-col gap-1.5 sm:top-4 sm:left-4 sm:max-w-sm">
-{/* Current World Selector Pill */}
-<div className="pointer-events-auto rounded-xl border border-amber-300/45 bg-[#24160b]/90 px-3 py-1.5 shadow-[0_6px_18px_rgba(0,0,0,0.35)]">
-<div className="flex items-center justify-between gap-2">
-<div className="min-w-0">
-<div className="truncate font-display text-xs font-bold tracking-wide text-amber-200 uppercase">
-{hud.worldName}
-</div>
-<div className="truncate text-[10px] text-amber-100/80">{hud.worldSubtitle}</div>
-</div>
-<div className="flex shrink-0 items-center gap-1">
-{([1, 2, 3, 4, 5] as WorldId[]).map((wId) => (
-<button
-key={wId}
-type="button"
-onClick={blurAfter(() => onSelectWorld(wId))}
-title={`Viajar a ${WORLD_THEMES[wId].shortName}`}
-className={`h-6.5 w-6.5 cursor-pointer rounded-lg font-display text-[11px] font-bold transition-colors ${
-hud.worldId === wId
-? 'border border-[#ffe28a] bg-[#d97b18] text-amber-50'
-: 'bg-[#170e06] text-amber-200/75 hover:bg-[#382312] hover:text-amber-50'
-}`}
->
-{wId}
-</button>
-))}
-</div>
-</div>
-</div>
 
-{/* Stars & Flight Row */}
-<div className="flex items-center gap-2">
-<div className="flex items-center gap-2 rounded-xl border border-amber-300/45 bg-[#24160b]/88 px-3 py-1.5 shadow-md">
-<StarSvg filled size={20} />
-<div className="flex items-baseline gap-1.5">
+{/* Tap-outside backdrop to dismiss open HUD drawers */}
+{(chestsDrawerOpen || optionsMenuOpen) && (
+<div
+aria-hidden="true"
+onClick={() => {
+setChestsDrawerOpen(false);
+setOptionsMenuOpen(false);
+}}
+className="pointer-events-auto fixed inset-0 z-15"
+/>
+)}
+
+{/* Top-Left Ultra-Compact Status Pill + Collapsible Chests/Worlds Drawer */}
+<div className="fixed top-2.5 left-2.5 z-20 flex flex-col items-start sm:top-3 sm:left-3">
+<div className="pointer-events-auto flex items-center gap-1.5 rounded-xl border border-amber-300/45 bg-[#24160b]/88 px-2.5 py-1.5 shadow-[0_6px_16px_rgba(0,0,0,0.4)]">
+<div className="flex items-center gap-1" title={`Estrellas: ${hud.stars}/${hud.totalStars}`}>
+<StarSvg filled size={16} />
 <span
 data-testid="star-count"
-className="font-display text-stroke-sm text-lg leading-none font-bold text-amber-100 tabular-nums"
+className="font-display text-stroke-sm text-sm leading-none font-bold text-amber-100 tabular-nums sm:text-base"
 >
 {hud.stars}/{hud.totalStars}
 </span>
-<span className="text-[10px] font-semibold tracking-wide text-amber-200/80 uppercase">
-Estrellas
-</span>
-</div>
 </div>
 
+<span aria-hidden="true" className="h-4 w-px bg-amber-200/25" />
+
+<button
+type="button"
+tabIndex={-1}
+aria-expanded={chestsDrawerOpen}
+aria-label="Abrir cofres bíblicos y selector de mundos"
+onClick={blurAfter(() => {
+setOptionsMenuOpen(false);
+setChestsDrawerOpen((prev) => !prev);
+})}
+className={`flex cursor-pointer items-center gap-1 rounded-lg px-1.5 py-0.5 text-xs font-bold transition-colors ${
+chestsDrawerOpen
+? 'bg-[#d97b18] text-amber-50'
+: 'text-[#ffe27a] hover:bg-[#382312]'
+}`}
+>
+<ChestSvg opened={hud.chestsCollected.length > 0} size={15} />
+<span className="tabular-nums">
+{hud.chestsCollected.length}/{hud.totalChests}
+</span>
+<span className="hidden rounded bg-amber-500/20 px-1 py-0.5 text-[10px] font-semibold text-amber-200 sm:inline">
+M{hud.worldId}
+</span>
+<svg
+width="12"
+height="12"
+viewBox="0 0 24 24"
+fill="none"
+aria-hidden="true"
+className={`transition-transform duration-150 ${chestsDrawerOpen ? 'rotate-180' : ''}`}
+>
+<path d="M6 9l6 6 6-6" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+</svg>
+</button>
+
 {hud.flightUnlocked && (
-<div className="flex items-center gap-1.5 rounded-xl border border-amber-300/40 bg-[#24160b]/88 px-2.5 py-1.5 shadow-md">
-<WingsSvg size={18} />
-<div className="h-2 w-14 overflow-hidden rounded-full bg-amber-950/90 ring-1 ring-amber-200/25">
+<>
+<span aria-hidden="true" className="h-4 w-px bg-amber-200/25" />
+<div className="flex items-center gap-1" title={`Energía de vuelo: ${hud.flightEnergy}%`}>
+<WingsSvg size={15} />
+<div className="h-1.5 w-8 overflow-hidden rounded-full bg-amber-950/90 ring-1 ring-amber-200/25 sm:w-12">
 <div
 className="h-full origin-left rounded-full bg-[#ffd24c] transition-transform duration-100"
 style={{
@@ -608,20 +663,62 @@ transform: `scaleX(${Math.max(0, Math.min(1, hud.flightEnergy / 100))})`,
 }}
 />
 </div>
-<span className="text-[10px] font-bold text-amber-100 tabular-nums">
-{hud.flightEnergy}%
-</span>
 </div>
+</>
 )}
 </div>
 
-<div className="hidden rounded-lg border border-amber-200/25 bg-[#1a1108]/80 px-3 py-1 text-[11px] font-medium text-amber-50 shadow-sm sm:block">
+{/* Collapsible World & Biblical Chests Dropdown */}
+{chestsDrawerOpen && (
+<div className="pointer-events-auto mt-1.5 w-64 max-w-[calc(100vw-1.25rem)] rounded-xl border border-amber-300/50 bg-[#24160b]/96 p-2.5 shadow-[0_14px_34px_rgba(0,0,0,0.68)] sm:w-72">
+<div className="flex items-start justify-between gap-2 border-b border-amber-200/20 pb-2">
+<div className="min-w-0">
+<div className="truncate font-display text-xs font-bold tracking-wide text-amber-200 uppercase">
+{hud.worldName}
+</div>
+<div className="truncate text-[10px] text-amber-100/80">{hud.worldSubtitle}</div>
+</div>
+<button
+type="button"
+aria-label="Cerrar panel de cofres"
+onClick={blurAfter(() => setChestsDrawerOpen(false))}
+className="cursor-pointer rounded-md px-1.5 py-0.5 text-xs font-bold text-amber-200/75 hover:bg-[#382312] hover:text-amber-50"
+>
+✕
+</button>
+</div>
+
+<div className="mt-2 flex items-center justify-between gap-1.5">
+<span className="text-[10px] font-bold tracking-wide text-amber-200/80 uppercase">
+Viajar a mundo
+</span>
+<div className="flex items-center gap-1">
+{([1, 2, 3, 4, 5] as WorldId[]).map((wId) => (
+<button
+key={wId}
+type="button"
+onClick={blurAfter(() => {
+setChestsDrawerOpen(false);
+onSelectWorld(wId);
+})}
+title={`Viajar a ${WORLD_THEMES[wId].shortName}`}
+className={`h-6 w-6 cursor-pointer rounded-md font-display text-[11px] font-bold transition-colors ${
+hud.worldId === wId
+? 'border border-[#ffe28a] bg-[#d97b18] text-amber-50'
+: 'bg-[#170e06] text-amber-200/80 hover:bg-[#382312] hover:text-amber-50'
+}`}
+>
+{wId}
+</button>
+))}
+</div>
+</div>
+
+<div className="mt-2 rounded-lg border border-amber-200/20 bg-[#170e07]/85 px-2 py-1 text-[10px] font-medium text-amber-100/90">
 {starsProgressText}
 </div>
 
-{/* Cofres de Tesoros Bíblicos Interactive List */}
-<div className="pointer-events-auto rounded-xl border border-amber-300/45 bg-[#24160b]/90 p-2 shadow-lg">
-<div className="mb-1 flex items-center justify-between">
+<div className="mt-2 flex items-center justify-between">
 <span className="font-display text-[11px] font-bold tracking-wide text-[#ffe27a] uppercase">
 Cofres Bíblicos ({hud.chestsCollected.length}/{hud.totalChests})
 </span>
@@ -629,23 +726,27 @@ Cofres Bíblicos ({hud.chestsCollected.length}/{hud.totalChests})
 {hud.portalAwakened ? '¡Portal Abierto!' : 'Abre los 3 cofres'}
 </span>
 </div>
-<div className="flex flex-col gap-1">
+
+<div className="mt-1.5 flex flex-col gap-1">
 {hud.chestsDefs.map((chest) => {
 const found = hud.chestsCollected.includes(chest.id);
 return (
 <button
 key={chest.id}
 type="button"
-onClick={blurAfter(() => onPlayCue(chest.cueId))}
+onClick={blurAfter(() => {
+setChestsDrawerOpen(false);
+onPlayCue(chest.cueId);
+})}
 title="Toca para escuchar la explicación bíblica en audio"
-className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg border px-2 py-1 text-left transition-colors ${
+className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg border px-2 py-1.5 text-left transition-colors ${
 found
 ? 'border-amber-300/60 bg-[#3b2410] text-amber-50 hover:bg-[#4c2f15]'
-: 'border-amber-200/15 bg-[#170e07]/85 text-amber-100/75 hover:bg-[#2b1a0d]'
+: 'border-amber-200/15 bg-[#170e07]/85 text-amber-100/80 hover:bg-[#2b1a0d]'
 }`}
 >
 <div className="flex min-w-0 items-center gap-1.5">
-<ChestSvg opened={found} size={16} />
+<ChestSvg opened={found} size={15} />
 <div className="min-w-0">
 <div className="truncate text-[11px] font-bold">{chest.name}</div>
 <div className="truncate text-[9px] text-amber-200/80">{chest.bibleVerse}</div>
@@ -659,87 +760,49 @@ found
 })}
 </div>
 </div>
+)}
 </div>
 
-{/* Top-Right Compact Utility Controls + Waka Funny Voice Guide Button */}
-<div className="fixed top-3 right-3 flex items-center gap-1.5 sm:top-4 sm:right-4 sm:gap-2">
+{/* Top-Right Compact 3-Button Bar + Collapsible Options Dropdown */}
+<div className="fixed top-2.5 right-2.5 z-20 flex flex-col items-end sm:top-3 sm:right-3">
+<div className="flex items-center gap-1.5">
 <button
 type="button"
 tabIndex={-1}
+aria-label="Escuchar guía de Waka"
 onClick={blurAfter(onAskWaka)}
 title="Escuchar consejo gracioso de Waka (G)"
-className="pointer-events-auto flex h-10 cursor-pointer items-center gap-1.5 rounded-xl border-2 border-[#ffe28a] bg-[#b83227]/95 px-3 font-display text-xs font-bold text-amber-50 shadow-md transition-transform hover:-translate-y-0.5 hover:bg-[#cc3b2f]"
+className="pointer-events-auto flex h-9 cursor-pointer items-center gap-1 rounded-xl border border-[#ffe28a] bg-[#b83227]/95 px-2.5 font-display text-xs font-bold text-amber-50 shadow-md transition-transform hover:-translate-y-0.5 hover:bg-[#cc3b2f] sm:px-3"
 >
-<span>🦜 Guía Waka</span>
+<span aria-hidden="true">🦜</span>
+<span className="hidden sm:inline">Waka</span>
 </button>
 
 <button
 type="button"
 tabIndex={-1}
-onClick={blurAfter(onToggleGraphics)}
-title={
-hud.graphicsQuality === 'ultra'
-? 'Calidad gráfica: Nintendo HD (Bloom + MSAA + Sombras HD). Toca para modo Rápido'
-: 'Calidad gráfica: Modo Rápido. Toca para Nintendo HD'
-}
-className={`pointer-events-auto flex h-10 cursor-pointer items-center gap-1 rounded-lg border px-2.5 text-[11px] font-bold shadow-md transition-colors hover:bg-[#382312] ${
-hud.graphicsQuality === 'ultra'
-? 'border-[#ffe28a]/70 bg-[#2d1b0c]/90 text-[#ffe27a]'
-: 'border-amber-200/30 bg-[#24160b]/85 text-amber-100/80'
+aria-expanded={optionsMenuOpen}
+aria-label="Opciones de audio, gráficos y pantalla"
+title="Opciones"
+onClick={blurAfter(() => {
+setChestsDrawerOpen(false);
+setOptionsMenuOpen((prev) => !prev);
+})}
+className={`pointer-events-auto flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border shadow-md transition-colors ${
+optionsMenuOpen
+? 'border-[#ffe28a] bg-[#d97b18] text-amber-50'
+: 'border-amber-200/40 bg-[#24160b]/88 text-amber-100 hover:bg-[#382312]'
 }`}
 >
-<span>{hud.graphicsQuality === 'ultra' ? '✨ HD' : '⚡ Rápido'}</span>
-</button>
-
-<button
-type="button"
-tabIndex={-1}
-aria-label={hud.musicEnabled ? 'Pausar música' : 'Activar música'}
-title={hud.musicEnabled ? 'Música activa' : 'Música apagada'}
-onClick={blurAfter(onToggleMusic)}
-className={`pointer-events-auto flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg border bg-[#24160b]/85 shadow-md transition-colors hover:bg-[#382312] ${
-hud.musicEnabled
-? 'border-amber-200/45 text-amber-200'
-: 'border-amber-200/20 text-amber-200/45'
-}`}
->
-<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-<path d="M9 18V5l11-2v13" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-<circle cx="6" cy="18" r="3" stroke="currentColor" strokeWidth="2" />
-<circle cx="17" cy="16" r="3" stroke="currentColor" strokeWidth="2" />
-{!hud.musicEnabled && <path d="M4 4l16 16" stroke="#fca5a5" strokeWidth="2.2" strokeLinecap="round" />}
-</svg>
-</button>
-
-<button
-type="button"
-tabIndex={-1}
-aria-label={hud.muted ? 'Activar sonido' : 'Silenciar sonido'}
-title={hud.muted ? 'Activar sonido (M)' : 'Silenciar (M)'}
-onClick={blurAfter(onToggleMute)}
-className="pointer-events-auto flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg border border-amber-200/40 bg-[#24160b]/85 text-amber-100 shadow-md transition-colors hover:bg-[#382312]"
->
-<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-<path d="M11 5L6 9H2v6h4l5 4V5z" fill="currentColor" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
-{hud.muted ? (
-<path d="M22 9l-6 6M16 9l6 6" stroke="#fca5a5" strokeWidth="2" strokeLinecap="round" />
-) : (
-<path d="M15.5 8.5a5 5 0 010 7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-)}
-</svg>
-</button>
-
-<button
-type="button"
-tabIndex={-1}
-aria-label="Reiniciar mundo"
-title="Reiniciar mundo (R)"
-onClick={blurAfter(onRestart)}
-className="pointer-events-auto flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg border border-amber-200/40 bg-[#24160b]/85 text-amber-100 shadow-md transition-colors hover:bg-[#382312]"
->
-<svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-<path d="M3 12a9 9 0 103-6.7L3 8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-<path d="M3 3v5h5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+<svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+<circle cx="12" cy="12" r="3" stroke="currentColor" strokeWidth="2" />
+<path
+d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33h.01a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82v.01a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"
+stroke="currentColor"
+strokeWidth="1.8"
+strokeLinecap="round"
+strokeLinejoin="round"
+/>
 </svg>
 </button>
 
@@ -748,28 +811,97 @@ type="button"
 tabIndex={-1}
 aria-label="Pausar juego"
 title="Pausa (P)"
-onClick={blurAfter(onTogglePause)}
-className="pointer-events-auto flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg border border-amber-200/40 bg-[#24160b]/85 text-amber-100 shadow-md transition-colors hover:bg-[#382312]"
+onClick={blurAfter(() => {
+setChestsDrawerOpen(false);
+setOptionsMenuOpen(false);
+onTogglePause();
+})}
+className="pointer-events-auto flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-amber-200/40 bg-[#24160b]/88 text-amber-100 shadow-md transition-colors hover:bg-[#382312]"
 >
-<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
 <rect x="6" y="5" width="4" height="14" rx="1" />
 <rect x="14" y="5" width="4" height="14" rx="1" />
 </svg>
 </button>
 </div>
 
+{/* Collapsible Options Dropdown Menu */}
+{optionsMenuOpen && (
+<div className="pointer-events-auto mt-1.5 w-52 rounded-xl border border-amber-300/50 bg-[#24160b]/96 p-2 shadow-[0_14px_34px_rgba(0,0,0,0.68)]">
+<div className="flex flex-col gap-1">
+<button
+type="button"
+onClick={blurAfter(onToggleMusic)}
+className="flex w-full cursor-pointer items-center justify-between rounded-lg border border-amber-200/20 bg-[#170e07]/85 px-2.5 py-1.5 text-left text-xs font-semibold text-amber-100 transition-colors hover:bg-[#382312]"
+>
+<span>🎵 Música</span>
+<span className={hud.musicEnabled ? 'text-emerald-300' : 'text-rose-300'}>
+{hud.musicEnabled ? 'Activa' : 'Apagada'}
+</span>
+</button>
+
+<button
+type="button"
+onClick={blurAfter(onToggleMute)}
+className="flex w-full cursor-pointer items-center justify-between rounded-lg border border-amber-200/20 bg-[#170e07]/85 px-2.5 py-1.5 text-left text-xs font-semibold text-amber-100 transition-colors hover:bg-[#382312]"
+>
+<span>🔊 Voces / Sonido</span>
+<span className={!hud.muted ? 'text-emerald-300' : 'text-rose-300'}>
+{!hud.muted ? 'Activo' : 'Silencio'}
+</span>
+</button>
+
+<button
+type="button"
+onClick={blurAfter(onToggleGraphics)}
+className="flex w-full cursor-pointer items-center justify-between rounded-lg border border-amber-200/20 bg-[#170e07]/85 px-2.5 py-1.5 text-left text-xs font-semibold text-amber-100 transition-colors hover:bg-[#382312]"
+>
+<span>✨ Gráficos</span>
+<span className="text-[#ffe27a]">
+{hud.graphicsQuality === 'ultra' ? 'HD' : 'Rápido'}
+</span>
+</button>
+
+<button
+type="button"
+onClick={blurAfter(() => {
+setOptionsMenuOpen(false);
+void tryLockLandscape(true);
+})}
+className="flex w-full cursor-pointer items-center justify-between rounded-lg border border-amber-200/20 bg-[#170e07]/85 px-2.5 py-1.5 text-left text-xs font-semibold text-amber-100 transition-colors hover:bg-[#382312]"
+>
+<span>📱 Pantalla horizontal</span>
+<span className="text-sky-300">Girar</span>
+</button>
+
+<button
+type="button"
+onClick={blurAfter(() => {
+setOptionsMenuOpen(false);
+onRestart();
+})}
+className="flex w-full cursor-pointer items-center justify-between rounded-lg border border-amber-200/20 bg-[#170e07]/85 px-2.5 py-1.5 text-left text-xs font-semibold text-amber-100 transition-colors hover:bg-[#382312]"
+>
+<span>↺ Reiniciar mundo</span>
+<span className="text-amber-300/80">R</span>
+</button>
+</div>
+</div>
+)}
+</div>
+
 {/* Transient Flight Unlock Banner */}
 {hud.justUnlockedFlight && hud.phase === 'playing' && (
-<div className="fixed top-16 left-1/2 -translate-x-1/2 rounded-xl border-2 border-[#ffe28a] bg-[#36200b]/95 px-6 py-2.5 text-center shadow-[0_8px_24px_rgba(0,0,0,0.45)]">
-<p className="font-display text-base font-bold text-[#ffe27a] sm:text-lg">
+<div className="fixed top-14 left-1/2 z-18 -translate-x-1/2 rounded-xl border border-[#ffe28a] bg-[#36200b]/95 px-4 py-1.5 text-center shadow-[0_8px_24px_rgba(0,0,0,0.45)]">
+<p className="font-display text-sm font-bold whitespace-nowrap text-[#ffe27a] sm:text-base">
 ¡Poder de Vuelo Desbloqueado!
 </p>
 </div>
 )}
 
 {/* Nearby NPC Interaction Prompt */}
-{hud.nearbyNpc && hud.phase === 'playing' && !hud.activeQuiz && (
-<div className="fixed top-15 right-3 z-20 flex flex-col items-end sm:right-4">
+{hud.nearbyNpc && hud.phase === 'playing' && !hud.activeQuiz && !optionsMenuOpen && (
+<div className="fixed top-13 right-2.5 z-18 flex flex-col items-end sm:top-14 sm:right-3">
 <button
 type="button"
 onClick={blurAfter(() => {
@@ -777,40 +909,70 @@ setSelectedOption(null);
 setShowWakaQuizHint(false);
 onInteractNpc();
 })}
-className="pointer-events-auto cursor-pointer rounded-xl border-2 border-[#ffe28a] bg-[#2a1a0d]/95 px-3.5 py-2 text-left shadow-xl transition-transform hover:scale-105"
+className="pointer-events-auto cursor-pointer rounded-xl border border-[#ffe28a] bg-[#2a1a0d]/95 px-3 py-1.5 text-left shadow-xl transition-transform hover:scale-105"
 >
 <div className="font-display text-xs font-bold text-[#ffe27a]">
-✨ {hud.nearbyNpc.name} ({hud.nearbyNpc.role})
+✨ {hud.nearbyNpc.name}
 </div>
-<div className="mt-0.5 text-[10px] font-semibold text-amber-100">
-Toca aquí o presiona [F] para Reto Bíblico
+<div className="text-[10px] font-semibold text-amber-100">
+Toca o [F] · Reto Bíblico
 </div>
 </button>
 </div>
 )}
 
-{/* Active Dramatized Story / Biblical Treasure Audio Card */}
+{/* Slim, Unobtrusive Bottom Dramatized Dialogue Strip */}
 {hud.activeStoryCue && hud.phase === 'playing' && !hud.activeQuiz && (
-<div className="pointer-events-auto fixed bottom-4 left-1/2 z-20 w-[min(520px,calc(100vw-16.5rem))] min-w-[260px] -translate-x-1/2 rounded-2xl border-2 border-[#ffe28a] bg-[#24150a]/95 p-3 shadow-[0_14px_40px_rgba(0,0,0,0.65)] sm:p-4">
-<div className="flex flex-wrap items-center justify-between gap-2 border-b border-amber-200/20 pb-1.5">
-<div className="min-w-0 flex-1">
-<div className="truncate font-display text-xs font-bold text-[#ffe27a] sm:text-sm">
-{hud.activeStoryCue.title}
-</div>
-{hud.activeStoryCue.bibleVerse && (
-<div className="truncate text-[10px] font-semibold text-amber-200/90 sm:text-xs">
-📖 {hud.activeStoryCue.bibleVerse}
-</div>
-)}
-</div>
-<div className="flex shrink-0 items-center gap-1">
+<div className="pointer-events-auto fixed bottom-26 left-2.5 right-2.5 z-20 mx-auto max-w-md rounded-xl border border-[#ffe28a]/85 bg-[#201309]/92 px-2.5 py-2 shadow-[0_10px_28px_rgba(0,0,0,0.62)] sm:right-auto sm:bottom-2.5 sm:left-1/2 sm:mx-0 sm:w-[min(430px,calc(100vw-15.5rem))] sm:-translate-x-1/2">
+<div className="flex items-center gap-2">
+<CharacterPortraitSvg speaker={hud.activeStoryCue.speaker} size={36} />
 <button
 type="button"
-onClick={blurAfter(() => onPlayCue(hud.activeStoryCue!.cueId))}
-className="cursor-pointer rounded-lg border border-amber-300/40 bg-[#3b2310] px-2 py-1 text-[11px] font-bold text-amber-100 hover:bg-[#4f2f16]"
+onClick={blurAfter(() => setStoryExpanded((prev) => !prev))}
+aria-expanded={storyExpanded}
+aria-label="Expandir o contraer diálogo"
+className="min-w-0 flex-1 cursor-pointer text-left"
 >
-🔊 Repetir
+<div className="flex items-center gap-1.5">
+<span className="truncate font-display text-[11px] font-bold text-[#ffe27a] sm:text-xs">
+{hud.activeStoryCue.displayName}
+</span>
+{hud.activeStoryCue.bibleVerse && (
+<span className="truncate text-[10px] font-semibold text-amber-200/80">
+· 📖 {hud.activeStoryCue.bibleVerse}
+</span>
+)}
+</div>
+<p
+className={`mt-0.5 text-[11px] leading-snug text-amber-50 sm:text-xs ${
+storyExpanded ? '' : 'line-clamp-2'
+}`}
+>
+“{hud.activeStoryCue.text}”
+</p>
 </button>
+
+<div className="flex shrink-0 flex-col items-end gap-1">
+<div className="flex items-center gap-1">
+<button
+type="button"
+aria-label="Repetir audio del diálogo"
+title="Repetir audio"
+onClick={blurAfter(() => onPlayCue(hud.activeStoryCue!.cueId))}
+className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-md border border-amber-300/35 bg-[#3b2310] text-[11px] text-amber-100 hover:bg-[#4f2f16]"
+>
+🔊
+</button>
+<button
+type="button"
+aria-label="Cerrar diálogo"
+title="Cerrar"
+onClick={blurAfter(onDismissCue)}
+className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-md bg-[#170e07]/80 text-[11px] font-bold text-amber-200/80 hover:bg-[#382312] hover:text-amber-50"
+>
+✕
+</button>
+</div>
 {hud.activeStoryCue.hasQuiz && (
 <button
 type="button"
@@ -819,37 +981,19 @@ setSelectedOption(null);
 setShowWakaQuizHint(false);
 onOpenQuiz();
 })}
-className="cursor-pointer rounded-lg border border-[#ffe28a] bg-[#d97b18] px-2 py-1 text-[11px] font-bold text-amber-50 hover:bg-[#e58822]"
+className="cursor-pointer rounded-md border border-[#ffe28a] bg-[#d97b18] px-2 py-0.5 text-[10px] font-bold whitespace-nowrap text-amber-50 hover:bg-[#e58822]"
 >
-{hud.activeStoryCue.quizSolved ? '✅ Reto' : '🎯 Reto Bíblico'}
+{hud.activeStoryCue.quizSolved ? '✅ Reto' : '🎯 Reto'}
 </button>
 )}
-<button
-type="button"
-onClick={blurAfter(onDismissCue)}
-className="cursor-pointer rounded-lg px-1.5 py-1 text-xs font-semibold text-amber-200/75 hover:text-amber-50"
->
-✕
-</button>
 </div>
 </div>
+</div>
+)}
 
-<div className="mt-2 flex items-center gap-3">
-<CharacterPortraitSvg speaker={hud.activeStoryCue.speaker} size={50} />
-<div className="min-w-0 flex-1">
-<div className="font-display text-xs font-bold text-amber-200">
-{hud.activeStoryCue.displayName}
-</div>
-<p className="mt-0.5 text-xs leading-snug text-amber-50 sm:text-sm">
-“{hud.activeStoryCue.text}”
-</p>
-</div>
-</div>
-</div>
-)}
-{/* Big Golden Analog Virtual Joystick + Round Tactile Action Buttons */}
+{/* Compact Tactile Golden Analog Virtual Joystick + Round Action Buttons */}
 {hud.phase === 'playing' && !hud.activeQuiz && (
-<div data-touch-controls="true" className="pointer-events-none fixed inset-0 z-15 select-none">
+<div data-touch-controls="true" className="pointer-events-none fixed inset-0 z-14 select-none">
 <div
 ref={joyRef}
 onPointerDown={handleJoyDown}
@@ -857,16 +1001,16 @@ onPointerMove={handleJoyMove}
 onPointerUp={handleJoyUp}
 onPointerCancel={handleJoyUp}
 aria-label="Mover exploradora"
-className="pointer-events-auto fixed bottom-4 left-4 flex h-26 w-26 touch-none items-center justify-center rounded-full border-2 border-amber-200/55 bg-[#1b1209]/72 shadow-[0_6px_22px_rgba(0,0,0,0.45)] sm:h-28 sm:w-28"
+className="pointer-events-auto fixed bottom-2.5 left-2.5 flex h-22 w-22 touch-none items-center justify-center rounded-full border-2 border-amber-200/55 bg-[#1b1209]/72 shadow-[0_6px_22px_rgba(0,0,0,0.45)] sm:bottom-3.5 sm:left-3.5 sm:h-25 sm:w-25"
 >
-<div className="pointer-events-none absolute inset-3 rounded-full border border-amber-300/25" />
+<div className="pointer-events-none absolute inset-2.5 rounded-full border border-amber-300/25" />
 <div
-className="pointer-events-none h-11 w-11 rounded-full border-2 border-[#fff0b3] bg-gradient-to-b from-[#ffb83d] to-[#d97b18] shadow-[0_4px_12px_rgba(0,0,0,0.45)]"
+className="pointer-events-none h-9 w-9 rounded-full border-2 border-[#fff0b3] bg-gradient-to-b from-[#ffb83d] to-[#d97b18] shadow-[0_4px_12px_rgba(0,0,0,0.45)] sm:h-10 sm:w-10"
 style={{ transform: `translate(${knobOffset.x}px, ${knobOffset.y}px)` }}
 />
 </div>
 
-<div className="pointer-events-none fixed right-4 bottom-4 flex items-end gap-2.5">
+<div className="pointer-events-none fixed right-2.5 bottom-2.5 flex items-end gap-2 sm:right-3.5 sm:bottom-3.5">
 {hud.nearbyNpc && (
 <button
 type="button"
@@ -879,9 +1023,9 @@ setShowWakaQuizHint(false);
 onInteractNpc();
 }}
 aria-label="Hablar con personaje"
-className="pointer-events-auto flex h-14 w-14 touch-none items-center justify-center rounded-full border-2 border-white bg-sky-500 text-white shadow-[0_5px_0_#0369a1,0_10px_20px_rgba(0,0,0,0.4)] active:translate-y-0.5"
+className="pointer-events-auto flex h-12 w-12 touch-none items-center justify-center rounded-full border-2 border-white bg-sky-500 text-white shadow-[0_4px_0_#0369a1,0_8px_16px_rgba(0,0,0,0.4)] active:translate-y-0.5 sm:h-13 sm:w-13"
 >
-<span className="font-display text-xs font-bold">Hablar</span>
+<span className="font-display text-[11px] font-bold">Hablar</span>
 </button>
 )}
 
@@ -893,9 +1037,9 @@ onPointerDown={handleDescendDown}
 onPointerUp={handleDescendUp}
 onPointerCancel={handleDescendUp}
 aria-label="Bajar al suelo"
-className="pointer-events-auto flex h-14 w-14 touch-none items-center justify-center rounded-full border-2 border-amber-200 bg-[#3a2511]/90 text-amber-100 shadow-[0_5px_0_#1e1207,0_10px_20px_rgba(0,0,0,0.4)] active:translate-y-0.5"
+className="pointer-events-auto flex h-12 w-12 touch-none items-center justify-center rounded-full border-2 border-amber-200 bg-[#3a2511]/90 text-amber-100 shadow-[0_4px_0_#1e1207,0_8px_16px_rgba(0,0,0,0.4)] active:translate-y-0.5 sm:h-13 sm:w-13"
 >
-<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
 <path d="M12 5v14m0 0l-6-6m6 6l6-6" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
 </svg>
 </button>
@@ -908,16 +1052,16 @@ onPointerDown={handleJumpDown}
 onPointerUp={handleJumpUp}
 onPointerCancel={handleJumpUp}
 aria-label={hud.flightUnlocked ? 'Saltar o volar' : 'Saltar'}
-className="pointer-events-auto flex h-20 w-20 touch-none flex-col items-center justify-center rounded-full border-2 border-[#fff3bf] bg-gradient-to-b from-[#f59e0b] to-[#d97706] text-amber-50 shadow-[0_6px_0_#7c3f08,0_12px_24px_rgba(0,0,0,0.45)] active:translate-y-0.5"
+className="pointer-events-auto flex h-16 w-16 touch-none flex-col items-center justify-center rounded-full border-2 border-[#fff3bf] bg-gradient-to-b from-[#f59e0b] to-[#d97706] text-amber-50 shadow-[0_5px_0_#7c3f08,0_10px_20px_rgba(0,0,0,0.45)] active:translate-y-0.5 sm:h-18 sm:w-18"
 >
 {hud.flightUnlocked ? (
 <>
-<WingsSvg size={32} />
+<WingsSvg size={26} />
 <span className="font-display text-[10px] font-bold">Volar</span>
 </>
 ) : (
 <>
-<svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
 <path d="M12 19V5m0 0l-6 6m6-6l6 6" stroke="#fff8db" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
 </svg>
 <span className="font-display text-[10px] font-bold">Saltar</span>
