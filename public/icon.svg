@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0b3b6e" />
+      <stop offset="52%" stop-color="#1982b8" />
+      <stop offset="100%" stop-color="#47c9d4" />
+    </linearGradient>
+    <radialGradient id="portalGlow" cx="50%" cy="48%" r="42%">
+      <stop offset="0%" stop-color="#fff9cc" />
+      <stop offset="45%" stop-color="#ffd24c" />
+      <stop offset="100%" stop-color="#d97b18" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="goldArch" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fff099" />
+      <stop offset="50%" stop-color="#f5b82e" />
+      <stop offset="100%" stop-color="#b8620b" />
+    </linearGradient>
+    <linearGradient id="hillGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#53c95a" />
+      <stop offset="100%" stop-color="#1d7a36" />
+    </linearGradient>
+    <linearGradient id="seaGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1496b5" />
+      <stop offset="100%" stop-color="#0a4f73" />
+    </linearGradient>
+  </defs>
+
+  <!-- Full-bleed background -->
+  <rect width="512" height="512" rx="96" fill="url(#skyGrad)" />
+
+  <!-- Subtle radiant light rays -->
+  <circle cx="256" cy="240" r="195" fill="url(#portalGlow)" opacity="0.65" />
+
+  <!-- Rainbow arc behind the Golden Portal -->
+  <path d="M96 310 A160 160 0 0 1 416 310" fill="none" stroke="#ef4444" stroke-width="10" opacity="0.72" />
+  <path d="M108 310 A148 148 0 0 1 404 310" fill="none" stroke="#f59e0b" stroke-width="10" opacity="0.78" />
+  <path d="M120 310 A136 136 0 0 1 392 310" fill="none" stroke="#fde047" stroke-width="10" opacity="0.82" />
+  <path d="M132 310 A124 124 0 0 1 380 310" fill="none" stroke="#22c55e" stroke-width="10" opacity="0.78" />
+  <path d="M144 310 A112 112 0 0 1 368 310" fill="none" stroke="#38bdf8" stroke-width="10" opacity="0.78" />
+
+  <!-- Ocean & Tropical Island Mound -->
+  <rect x="0" y="346" width="512" height="166" rx="32" fill="url(#seaGrad)" />
+  <ellipse cx="256" cy="368" rx="225" ry="74" fill="url(#hillGrad)" />
+
+  <!-- Golden Portal Temple Columns & Arch -->
+  <rect x="160" y="218" width="32" height="136" rx="8" fill="url(#goldArch)" stroke="#5c2d06" stroke-width="6" />
+  <rect x="320" y="218" width="32" height="136" rx="8" fill="url(#goldArch)" stroke="#5c2d06" stroke-width="6" />
+  <path d="M164 232 A92 92 0 0 1 348 232" fill="none" stroke="#5c2d06" stroke-width="40" stroke-linecap="round" />
+  <path d="M164 232 A92 92 0 0 1 348 232" fill="none" stroke="url(#goldArch)" stroke-width="28" stroke-linecap="round" />
+
+  <!-- Shimmering Portal Interior -->
+  <path d="M196 350 L196 238 A60 60 0 0 1 316 238 L316 350 Z" fill="#fff6c7" opacity="0.92" />
+  <path d="M210 350 L210 242 A46 46 0 0 1 302 242 L302 350 Z" fill="#ffe072" opacity="0.85" />
+
+  <!-- Big Gleaming Magic Star -->
+  <path
+    d="M256 176 L276 220 L324 226 L288 258 L298 306 L256 282 L214 306 L224 258 L188 226 L236 220 Z"
+    fill="#ffd84d"
+    stroke="#5c2d06"
+    stroke-width="8"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M256 196 L268 223 L244 238 L244 222 Z"
+    fill="#fffbe0"
+    opacity="0.85"
+  />
+
+  <!-- Scarlet Macaw Waka Accent on right pillar -->
+  <circle cx="348" cy="194" r="22" fill="#dc2626" stroke="#4a1608" stroke-width="5" />
+  <circle cx="354" cy="190" r="8" fill="#fef3c7" />
+  <circle cx="356" cy="189" r="3.5" fill="#1c1917" />
+  <path d="M366 192 Q382 194 374 206 Q366 204 364 196 Z" fill="#facc15" stroke="#4a1608" stroke-width="3" />
+
+  <!-- Golden Frame Rim -->
+  <rect x="10" y="10" width="492" height="492" rx="88" fill="none" stroke="#ffe28a" stroke-width="12" opacity="0.85" />
+</svg>

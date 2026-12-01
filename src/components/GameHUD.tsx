@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from 
 import type { HudSnapshot, VirtualControlState } from '../game/GameEngine';
 import { WORLD_THEMES, type WorldId } from '../game/phase1Logic';
 import type { VoiceSpeakerId } from '../game/storyCues';
+import { OfflineIndicator, PWAInstallButton } from './PWAInstallButton';
 
 interface GameHUDProps {
 hud: HudSnapshot;
@@ -427,10 +428,14 @@ return `${m}:${rem.toString().padStart(2, '0')}`;
 if (hud.phase === 'title') {
 return (
 <div className="pointer-events-none fixed inset-0 z-10 flex flex-col justify-between p-6 md:p-10">
+<OfflineIndicator />
 <div
 aria-hidden="true"
 className="fixed inset-y-0 left-0 w-[580px] max-w-full bg-gradient-to-r from-[#0e222e]/88 via-[#0e222e]/48 to-transparent"
 />
+<div className="fixed top-4 right-4 z-20 sm:top-6 sm:right-6">
+<PWAInstallButton />
+</div>
 
 <div className="relative z-10 max-w-xl pt-2 md:pt-6">
 <div className="mb-3 flex items-center gap-3">
@@ -543,6 +548,7 @@ hud.worldId === 1
 
 return (
 <div className="pointer-events-none fixed inset-0 z-10">
+<OfflineIndicator />
 {/* Top-Left Adventure & Biblical Treasures Cluster */}
 <div className="fixed top-3 left-3 flex max-w-xs flex-col gap-1.5 sm:top-4 sm:left-4 sm:max-w-sm">
 {/* Current World Selector Pill */}
@@ -1072,6 +1078,7 @@ className="cursor-pointer rounded-xl border border-amber-200/30 bg-[#3c2614] px-
 >
 Reiniciar mundo
 </button>
+<PWAInstallButton compact />
 <button
 type="button"
 onClick={blurAfter(onReturnTitle)}
